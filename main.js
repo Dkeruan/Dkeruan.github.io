@@ -55,7 +55,6 @@
   const siteHeader = hero?.querySelector(".site-header");
   const horizonCue = hero?.querySelector(".horizon-cue");
   const headerAsciiTargets = Array.from(siteHeader?.querySelectorAll(".wordmark-name, .wordmark-detail, .site-nav a") ?? []);
-  if (horizonCue) headerAsciiTargets.push(horizonCue);
   const welcomeSection = document.querySelector("#welcome");
   const pageRoot = document.documentElement;
   const welcomeTitleFrame = welcomeSection?.querySelector(".welcome-title-frame");
