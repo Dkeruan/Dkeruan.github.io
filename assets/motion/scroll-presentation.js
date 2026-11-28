@@ -41,8 +41,10 @@
       const nextCard = cards[index + 1];
       if (canStack && nextCard) {
         const nextTop = nextCard.getBoundingClientRect().top;
-        const progress = smoothstep(clamp((window.innerHeight - nextTop) / window.innerHeight));
-        scale = 1 - progress * 0.1;
+        const topOffset = Number.parseFloat(window.getComputedStyle(card).top) || 0;
+        const travel = Math.max(1, window.innerHeight - topOffset);
+        const progress = smoothstep(clamp((window.innerHeight - nextTop) / travel));
+        scale = 1 - progress * 0.06;
       }
       card.style.setProperty("--stack-scale", scale.toFixed(4));
     });

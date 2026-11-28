@@ -23,7 +23,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=4" />
+    <link rel="stylesheet" href="styles.css?v=5" />
     <script>
       if (!location.hash || location.hash === "#top") {
         if (window.history) window.history.scrollRestoration = "manual";
@@ -39,8 +39,8 @@
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
     <script src="main.js?v=35" defer></script>
-    <script src="assets/motion/project-slideshows.js?v=3" defer></script>
-    <script src="assets/motion/scroll-presentation.js?v=1" defer></script>
+    <script src="assets/motion/project-galleries.js?v=1" defer></script>
+    <script src="assets/motion/scroll-presentation.js?v=2" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#projects">Skip to projects</a>
@@ -174,7 +174,7 @@
                 response.
               </p>
             </div>
-            <figure class="project-gallery" data-project-slideshow aria-label="Auxetic materials project images">
+            <figure class="project-gallery project-gallery-auxetic" data-project-gallery aria-label="Auxetic materials project images">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
                   <img src="assets/images/auxetic00001png.png" alt="Triangular lattice geometry for an auxetic network" width="169" height="165" loading="lazy" decoding="async" />
@@ -191,11 +191,11 @@
               </div>
               <figcaption class="project-gallery-caption">
                 <span class="project-gallery-count">01 / 04</span>
-                <div class="project-gallery-controls" role="group" aria-label="Choose an auxetic project image">
-                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show auxetic project image 1 of 4" aria-pressed="true"></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show auxetic project image 4 of 4" aria-pressed="false"></button>
+                <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose an auxetic project image">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show auxetic project image 1 of 4" aria-pressed="true"><img src="assets/images/auxetic00001png.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"><img src="assets/images/auxetic00002.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"><img src="assets/images/auxetic00003.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show auxetic project image 4 of 4" aria-pressed="false"><img src="assets/images/auxetic00004.png" alt="" aria-hidden="true" loading="lazy" /></button>
                 </div>
               </figcaption>
             </figure>
@@ -215,7 +215,7 @@
                 paths in an interactive dashboard.
               </p>
             </div>
-            <figure class="project-gallery" data-project-slideshow aria-label="Flight tracker screenshots">
+            <figure class="project-gallery project-gallery-flight" data-project-gallery aria-label="Flight tracker screenshots">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
                   <img src="assets/images/flight_tracker_screenshot_1.png" alt="Interactive map showing aircraft positions and flight paths" width="867" height="636" loading="lazy" decoding="async" />
@@ -226,9 +226,9 @@
               </div>
               <figcaption class="project-gallery-caption">
                 <span class="project-gallery-count">01 / 02</span>
-                <div class="project-gallery-controls" role="group" aria-label="Choose a flight tracker screenshot">
-                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show flight tracker image 1 of 2" aria-pressed="true"></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show flight tracker image 2 of 2" aria-pressed="false"></button>
+                <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose a flight tracker screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show flight tracker image 1 of 2" aria-pressed="true"><img src="assets/images/flight_tracker_screenshot_1.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show flight tracker image 2 of 2" aria-pressed="false"><img src="assets/images/flight%20tracker_2.png" alt="" aria-hidden="true" loading="lazy" /></button>
                 </div>
               </figcaption>
             </figure>
@@ -246,7 +246,7 @@
                 articles.
               </p>
             </div>
-            <figure class="project-gallery" data-project-slideshow aria-label="Financial headline sentiment tool screenshots">
+            <figure class="project-gallery project-gallery-sentiment" data-project-gallery aria-label="Financial headline sentiment tool screenshots">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
                   <img src="assets/images/sentiment_1.png" alt="Company sentiment summary for a selected company" width="870" height="746" loading="lazy" decoding="async" />
@@ -257,9 +257,9 @@
               </div>
               <figcaption class="project-gallery-caption">
                 <span class="project-gallery-count">01 / 02</span>
-                <div class="project-gallery-controls" role="group" aria-label="Choose a sentiment analysis screenshot">
-                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show sentiment analysis image 1 of 2" aria-pressed="true"></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show sentiment analysis image 2 of 2" aria-pressed="false"></button>
+                <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose a sentiment analysis screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show sentiment analysis image 1 of 2" aria-pressed="true"><img src="assets/images/sentiment_1.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show sentiment analysis image 2 of 2" aria-pressed="false"><img src="assets/images/sentiment_2.png" alt="" aria-hidden="true" loading="lazy" /></button>
                 </div>
               </figcaption>
             </figure>
@@ -283,7 +283,7 @@
                 journal your progress.
               </p>
             </div>
-            <figure class="project-gallery app-gallery" data-project-slideshow aria-label="Doromo app screenshots">
+            <figure class="project-gallery app-gallery" data-project-gallery aria-label="Doromo app screenshots">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
                   <img src="assets/images/doromo_1.png" alt="Doromo task list with a growing virtual companion" width="1290" height="2796" loading="lazy" decoding="async" />
@@ -324,7 +324,7 @@
                 adjustments based on how you’re progressing, helping you decide what to change next.
               </p>
             </div>
-            <figure class="project-gallery app-gallery" data-project-slideshow aria-label="Repp app screenshots">
+            <figure class="project-gallery app-gallery" data-project-gallery aria-label="Repp app screenshots">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
                   <img src="assets/images/repp1.jpg" alt="Repp workout with planned strength exercises" width="1170" height="2532" loading="lazy" decoding="async" />
