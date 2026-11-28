@@ -43,6 +43,10 @@
     alpha: false,
     willReadFrequently: true,
   });
+  const welcomeMaskCanvas = document.createElement("canvas");
+  const welcomeMaskContext = welcomeMaskCanvas.getContext("2d", { willReadFrequently: true });
+  const bridgeWelcomeCanvas = document.createElement("canvas");
+  const bridgeWelcomeContext = bridgeWelcomeCanvas.getContext("2d");
 
   if (!context || !sceneContext) {
     canvas.hidden = true;
@@ -61,6 +65,7 @@
   const welcomeTitle = welcomeSection?.querySelector(".welcome-title-sharp");
   const welcomeTitleHaze = welcomeSection?.querySelector(".welcome-title-haze");
   const welcomeDetails = welcomeSection?.querySelector(".welcome-details");
+  const welcomePortrait = welcomeSection?.querySelector(".welcome-portrait");
   const fontReady = document.fonts?.ready ?? Promise.resolve();
   const CACHE_BITS = 3;
   const CACHE_RANGE = 1 << CACHE_BITS;
@@ -74,11 +79,18 @@
   const formationSettleDuration = 0.85;
   const headerRevealStart = formationDuration - formationSettleDuration;
   let glyphProfiles = [];
+  let brightnessGlyphs = [];
   let glyphCache = new Uint8Array(CACHE_SIZE);
+  let bridgeWelcomeReady = false;
+  let bridgeGridBuildProgress = 0;
+  let bridgeGridBuildStartedAt = null;
+  let bridgeRenderProgress = 0;
+  let bridgeInitialized = false;
   let layout = null;
   let elapsed = motionPreference.matches ? formationDuration : 0;
   let startAt = performance.now() - elapsed * 1000;
   let lastFrameAt = 0;
+  let pendingScrollRender = false;
   let animationFrame = 0;
   let sceneWasVisible = true;
   let paused = motionPreference.matches;
@@ -86,11 +98,14 @@
   let scrollOrigin = horizonTrack
     ? window.scrollY + horizonTrack.getBoundingClientRect().top
     : window.scrollY;
+  const landingBuffer = () => window.innerHeight * 0.8;
   let scrollDistance = Math.max(
     1,
-    (horizonTrack?.getBoundingClientRect().height ?? 0) - window.innerHeight
+    (horizonTrack?.getBoundingClientRect().height ?? 0) - window.innerHeight - landingBuffer()
   );
-  let scrollRangeActivated = false;
+  // At the top of a fresh visit the track origin is already known. Arm it now so
+  // the viewer's first post-formation scroll actually advances the scene.
+  let scrollRangeActivated = window.scrollY <= scrollOrigin + 1;
   let scrollDirty = true;
   let onScreen = true;
   let initialized = false;
@@ -107,6 +122,130 @@
   const fract = (value) => value - Math.floor(value);
   const hash = (value) => fract(Math.sin(value * 127.1 + 311.7) * 43758.5453123);
   const mix = (start, end, amount) => start + (end - start) * amount;
+  // Keep the funnel's fixed 10:7 world and reuse the plunge reference's
+  // axis-aligning, fixed-focal-length camera trajectory during scroll.
+  const bridgeGridSpec = Object.freeze({
+    width: 600,
+    height: 420,
+    centerX: 300,
+    centerY: 210,
+    baseScale: 155,
+    nSpokes: 21,
+    nRings: 9,
+    azimuth: 0,
+    depth: 1.1,
+    curvature: 0.45,
+    innerRadius: 0.02,
+    outerRadius: 1.25,
+    ringSpacing: 1.15,
+    perspective: 0.6,
+    zoom: 2.45,
+    panX: 0,
+    panY: 0,
+    lineWidth: 0.8,
+    lineColor: "#fff",
+    flowSpeed: 0.65,
+    flowDirection: -1,
+    fadeEdges: true,
+    fadeDistance: 0.025,
+    resolution: 500,
+  });
+
+  const bridgeDiveCameraSpec = Object.freeze({
+    duration: 5,
+    startElevation: 35.264,
+    startZoom: 2.45,
+    endDistance: 0.015,
+    acceleration: 3,
+    alignTime: 0.55,
+  });
+
+  const bridgeGridRingDirections = Array.from({ length: bridgeGridSpec.resolution }, (_, sample) => {
+    const angle = Math.PI * 2 * sample / (bridgeGridSpec.resolution - 1) + bridgeGridSpec.azimuth;
+    return { cosTheta: Math.cos(angle), sinTheta: Math.sin(angle) };
+  });
+  const bridgeGridSpokeDirections = Array.from({ length: bridgeGridSpec.nSpokes }, (_, spoke) => {
+    const angle = Math.PI * 2 * spoke / bridgeGridSpec.nSpokes + bridgeGridSpec.azimuth;
+    return { cosTheta: Math.cos(angle), sinTheta: Math.sin(angle) };
+  });
+
+  function getBridgeGridViewport(width, height) {
+    const scale = Math.min(width / bridgeGridSpec.width, height / bridgeGridSpec.height);
+    const drawWidth = bridgeGridSpec.width * scale;
+    const drawHeight = bridgeGridSpec.height * scale;
+    const x = (width - drawWidth) / 2;
+    const y = (height - drawHeight) / 2;
+    return {
+      x,
+      y,
+      width: drawWidth,
+      height: drawHeight,
+      scale,
+      throatX: x + bridgeGridSpec.centerX * scale,
+      throatY: y + bridgeGridSpec.centerY * scale,
+    };
+  }
+
+  function bridgeGridSurface(radius) {
+    return bridgeGridSpec.depth * Math.pow(radius / bridgeGridSpec.outerRadius, bridgeGridSpec.curvature)
+      - bridgeGridSpec.depth / 2;
+  }
+
+  function getBridgeDiveCamera(progress) {
+    const amount = clamp(progress);
+    const startDistance = 1 / bridgeGridSpec.perspective;
+    const elevation = mix(
+      bridgeDiveCameraSpec.startElevation,
+      90,
+      smoothstep(0, bridgeDiveCameraSpec.alignTime, amount)
+    ) * Math.PI / 180;
+    const distance = startDistance * Math.pow(
+      bridgeDiveCameraSpec.endDistance / startDistance,
+      Math.pow(amount, bridgeDiveCameraSpec.acceleration)
+    );
+    return {
+      cosElevation: Math.cos(elevation),
+      sinElevation: Math.sin(elevation),
+      distance,
+      targetHeight: bridgeGridSurface(bridgeGridSpec.innerRadius) * smoothstep(0, 1, amount),
+      focalLength: bridgeGridSpec.baseScale * bridgeDiveCameraSpec.startZoom * startDistance,
+      near: Math.min(0.01, distance * 0.2),
+    };
+  }
+
+  function projectBridgeDivePoint(radius, cosTheta, sinTheta, camera) {
+    const x = radius * cosTheta;
+    const y = radius * sinTheta;
+    const z = bridgeGridSurface(radius) - camera.targetHeight;
+    return {
+      x,
+      y: z * camera.cosElevation - y * camera.sinElevation,
+      depth: camera.distance - (y * camera.cosElevation + z * camera.sinElevation),
+    };
+  }
+
+  function projectBridgeDiveToScreen(point, camera) {
+    const depth = Math.max(camera.near, point.depth);
+    return {
+      x: bridgeGridSpec.centerX + camera.focalLength * point.x / depth,
+      y: bridgeGridSpec.centerY - camera.focalLength * point.y / depth,
+    };
+  }
+
+  function clipBridgeDiveSegment(start, end, near) {
+    const startVisible = start.depth >= near;
+    const endVisible = end.depth >= near;
+    if (!startVisible && !endVisible) return null;
+    if (startVisible && endVisible) return [start, end];
+
+    const amount = (near - start.depth) / (end.depth - start.depth);
+    const intersection = {
+      x: mix(start.x, end.x, amount),
+      y: mix(start.y, end.y, amount),
+      depth: near,
+    };
+    return startVisible ? [start, intersection] : [intersection, end];
+  }
   const horizonScrollProgress = (() => {
     const keys = profile.keys;
     for (let index = 0; index < keys.length - 1; index += 1) {
@@ -120,7 +259,14 @@
     return 0.96;
   })();
   const diveScrollEnd = 0.88;
-  const welcomeHoldStart = 0.78;
+  const welcomeHoldStart = 0.6;
+  const bridgeStart = 0.6;
+  const bridgeEnd = 0.96;
+  const bridgeSnapshotPullStart = 0.02;
+  const bridgeIntakeEnd = 0.34;
+  const bridgeSnapshotFadeStart = 0.22;
+  const bridgeSnapshotFadeEnd = 0.42;
+  const bridgeGridBuildDuration = 1.55;
   const horizonRevealStart = horizonScrollProgress * diveScrollEnd;
   const welcomeRevealStart = Math.max(0, horizonRevealStart - 0.08);
   const welcomeTextStart = welcomeRevealStart;
@@ -177,7 +323,7 @@
     return count ? total / count : 0;
   }
 
-  function createGlyphProfiles(cellWidth, cellHeight, fontSize) {
+  function createGlyphProfiles(cellWidth, cellHeight, fontSize, samplePoints = SAMPLE_POINTS) {
     const scale = 3;
     const atlas = document.createElement("canvas");
     atlas.width = Math.ceil(cellWidth * scale);
@@ -195,7 +341,7 @@
       atlasContext.clearRect(0, 0, cellWidth, cellHeight);
       atlasContext.fillText(character, cellWidth / 2, cellHeight / 2);
       const image = atlasContext.getImageData(0, 0, atlas.width, atlas.height);
-      const vector = SAMPLE_POINTS.map(([x, y]) =>
+      const vector = samplePoints.map(([x, y]) =>
         averagePatch(image.data, atlas.width, atlas.height, x * atlas.width, y * atlas.height, 1)
       );
       return {
@@ -205,7 +351,7 @@
       };
     });
 
-    const componentMax = SAMPLE_POINTS.map((_, index) =>
+    const componentMax = samplePoints.map((_, index) =>
       Math.max(...profiles.map((entry) => entry.vector[index]), 0.001)
     );
 
@@ -225,7 +371,7 @@
     return (key << CACHE_BITS) | densityBucket;
   }
 
-  function chooseGlyph(values) {
+  function chooseGlyphFromProfiles(values, profiles, cache) {
     let maximum = 0;
     let sum = 0;
     for (const value of values) {
@@ -233,17 +379,17 @@
       sum += value;
     }
     const density = sum / values.length;
-    if (maximum < 0.038 || !glyphProfiles.length) return -1;
+    if (maximum < 0.038 || !profiles.length) return -1;
 
     const shape = values.map((value) => Math.pow(value / maximum, 1.22));
     const cacheKey = quantizeVector(shape, density);
-    const cached = glyphCache[cacheKey];
+    const cached = cache[cacheKey];
     if (cached) return cached - 1;
 
     let bestIndex = 0;
     let bestDistance = Infinity;
-    for (let glyphIndex = 0; glyphIndex < glyphProfiles.length; glyphIndex += 1) {
-      const glyph = glyphProfiles[glyphIndex];
+    for (let glyphIndex = 0; glyphIndex < profiles.length; glyphIndex += 1) {
+      const glyph = profiles[glyphIndex];
       let distance = (glyph.density - density) ** 2 * 1.1;
       for (let component = 0; component < shape.length; component += 1) {
         distance += (glyph.normalized[component] - shape[component]) ** 2;
@@ -254,8 +400,18 @@
       }
     }
 
-    glyphCache[cacheKey] = bestIndex + 1;
+    cache[cacheKey] = bestIndex + 1;
     return bestIndex;
+  }
+
+  function chooseGlyph(values) {
+    return chooseGlyphFromProfiles(values, glyphProfiles, glyphCache);
+  }
+
+  function chooseBrightnessGlyph(brightness) {
+    if (!brightnessGlyphs.length) return -1;
+    const slot = Math.round(clamp(brightness) * (brightnessGlyphs.length - 1));
+    return brightnessGlyphs[slot];
   }
 
   function strokeEllipse(ctx, radiusX, radiusY, start, end, lineWidth, opacity, blur = 0, dash, dashOffset = 0) {
@@ -492,7 +648,7 @@
     }
   }
 
-  function paintAsciiScene(lightVisibility = 1) {
+  function paintAsciiScene(lightVisibility = 1, brightnessAt = null, useBrightnessRamp = false, glyphColor = "#fff") {
     const { width, height, dpr, sourceScale, cellWidth, cellHeight, columns, rows } = layout;
     const source = sceneContext.getImageData(0, 0, sceneCanvas.width, sceneCanvas.height);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -506,23 +662,31 @@
       const y = row * cellHeight;
       for (let column = 0; column < columns; column += 1) {
         const x = column * cellWidth;
-
-        const samples = SAMPLE_POINTS.map(([offsetX, offsetY]) =>
-          averagePatch(
+        const samples = SAMPLE_POINTS.map(([offsetX, offsetY]) => {
+          const sampleX = x + offsetX * cellWidth;
+          const sampleY = y + offsetY * cellHeight;
+          const brightnessScale = brightnessAt ? brightnessAt(sampleX, sampleY) : 1;
+          if (brightnessScale <= 0.002) return 0;
+          return averagePatch(
             source.data,
             source.width,
             source.height,
-            (x + offsetX * cellWidth) * sourceScale,
-            (y + offsetY * cellHeight) * sourceScale,
+            sampleX * sourceScale,
+            sampleY * sourceScale,
             1
-          )
-        );
-        const glyphIndex = chooseGlyph(samples);
+          ) * brightnessScale;
+        });
+        const average = samples.reduce((sum, value) => sum + value, 0) / samples.length;
+        if (useBrightnessRamp && average < 0.06) continue;
+        const glyphIndex = useBrightnessRamp ? chooseBrightnessGlyph(average) : chooseGlyph(samples);
         if (glyphIndex < 0) continue;
 
         const maximum = Math.max(...samples);
-        context.globalAlpha = Math.min(0.98, 0.46 + maximum * 0.62) * lightVisibility;
-        context.fillStyle = "#fff";
+        const glyphOpacity = useBrightnessRamp
+          ? (0.28 + average * 0.7) * 1.14
+          : 0.46 + maximum * 0.62;
+        context.globalAlpha = Math.min(0.98, glyphOpacity) * lightVisibility;
+        context.fillStyle = glyphColor;
         context.fillText(
           glyphProfiles[glyphIndex].character,
           x + cellWidth / 2,
@@ -543,7 +707,7 @@
         horizonTrack.style.getPropertyValue("--horizon-stage-extra")
       ) || 0;
       const baseHeight = Math.max(1, trackBounds.height - appliedExtra);
-      const sequenceDistance = Math.max(1, baseHeight - window.innerHeight);
+      const sequenceDistance = Math.max(1, baseHeight - window.innerHeight - landingBuffer());
       const neededExtra = Math.max(0, currentScroll - trackTop);
 
       if (Math.abs(neededExtra - appliedExtra) > 0.5) {
@@ -574,7 +738,7 @@
       const trackBounds = horizonTrack?.getBoundingClientRect();
       const trackHeight = trackBounds?.height ?? window.innerHeight + scrollDistance;
       const trackTop = currentScroll + (trackBounds?.top ?? 0);
-      const sequenceDistance = Math.max(1, trackHeight - window.innerHeight);
+      const sequenceDistance = Math.max(1, trackHeight - window.innerHeight - landingBuffer());
       const currentTrackEnd = trackTop + trackHeight - window.innerHeight;
       const extension = Math.max(0, currentScroll + sequenceDistance - currentTrackEnd);
 
@@ -611,12 +775,36 @@
     };
   }
 
+  function getBridgeProgress() {
+    return clamp((scrollProgress - bridgeStart) / (bridgeEnd - bridgeStart));
+  }
+
+  function advanceBridgeProgress(now = elapsed) {
+    bridgeRenderProgress = getBridgeProgress();
+    if (motionPreference.matches) {
+      bridgeGridBuildProgress = 1;
+      bridgeGridBuildStartedAt = null;
+      return false;
+    }
+    if (bridgeRenderProgress <= 0) {
+      bridgeGridBuildProgress = 0;
+      bridgeGridBuildStartedAt = null;
+      return false;
+    }
+    if (bridgeGridBuildStartedAt === null) bridgeGridBuildStartedAt = now;
+    bridgeGridBuildProgress = clamp((now - bridgeGridBuildStartedAt) / bridgeGridBuildDuration);
+    return bridgeRenderProgress < 1 || bridgeGridBuildProgress < 1;
+  }
+
   function updateHeroPresentation(totalElapsed, sceneExitProgress, welcomeProgress) {
     const formationReveal = smoothstep(headerRevealStart, formationDuration, totalElapsed);
     const headerExitProgress = smoothstep(0, headerExitEnd, scrollProgress);
     const cueFadeProgress = smoothstep(cueFadeStart, cueFadeEnd, scrollProgress);
     const headerOpacity = formationReveal * (1 - headerExitProgress);
     const cueOpacity = formationReveal * (1 - cueFadeProgress);
+    const bridgeProgress = bridgeRenderProgress;
+    const bridgeActive = bridgeProgress > 0 && bridgeProgress < 1;
+    const bridgeIn = smoothstep(0, 0.08, bridgeProgress);
     const setOpacity = (node, value) => {
       if (!node) return;
       const opacity = clamp(value).toFixed(3);
@@ -636,9 +824,20 @@
     if (horizonCue) {
       setOpacity(horizonCue, cueOpacity);
     }
-    setOpacity(welcomeSection, welcomeProgress);
-    if (welcomeSection) welcomeSection.inert = welcomeProgress < 0.98;
+    setOpacity(welcomeSection, welcomeProgress * (1 - bridgeIn));
+    if (welcomeSection) {
+      welcomeSection.inert = welcomeProgress < 0.98 || bridgeProgress > 0;
+    }
     if (hero) hero.style.pointerEvents = sceneExitProgress >= 0.98 ? "none" : "";
+    if (hero && hero.classList.contains("is-bridge-active") !== bridgeActive) {
+      hero.classList.toggle("is-bridge-active", bridgeActive);
+    }
+    const hideCanvasFromAssistiveTech = bridgeProgress > 0;
+    const canvasIsHidden = canvas.getAttribute("aria-hidden") === "true";
+    if (hideCanvasFromAssistiveTech !== canvasIsHidden) {
+      if (hideCanvasFromAssistiveTech) canvas.setAttribute("aria-hidden", "true");
+      else canvas.removeAttribute("aria-hidden");
+    }
     if (welcomeTitleFrame) {
       const revealScale = motionPreference.matches ? 1 : mix(0.84, 1, welcomeProgress);
       const welcomeTransform = `scale(${revealScale.toFixed(4)})`;
@@ -653,13 +852,20 @@
     setOpacity(welcomeTitleHaze, 1 - sharpTitleProgress);
     const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
-    setOpacity(canvas, 1 - sceneExitProgress);
+    const bridgeFade = smoothstep(0.92, 0.985, bridgeProgress);
+    const bridgeCanvasOpacity = bridgeProgress > 0
+      ? bridgeIn * (1 - bridgeFade * 0.7)
+      : 1 - sceneExitProgress;
+    setOpacity(canvas, bridgeCanvasOpacity);
   }
 
   function recalibrateScrollRange() {
     if (!horizonTrack || scrollProgress >= 0.999) return;
     const trackTop = window.scrollY + horizonTrack.getBoundingClientRect().top;
-    scrollDistance = Math.max(1, horizonTrack.getBoundingClientRect().height - window.innerHeight);
+    scrollDistance = Math.max(
+      1,
+      horizonTrack.getBoundingClientRect().height - window.innerHeight - landingBuffer()
+    );
     scrollOrigin = scrollRangeActivated
       ? window.scrollY - scrollProgress * scrollDistance
       : trackTop;
@@ -667,6 +873,11 @@
 
   function renderScene(totalElapsed) {
     if (!layout || !glyphProfiles.length) return;
+    const bridgeProgress = bridgeRenderProgress;
+    if (bridgeProgress > 0 && bridgeProgress <= 1) {
+      renderBridgeScene(bridgeProgress);
+      return;
+    }
     const { width, height, sourceScale } = layout;
 
     sceneContext.setTransform(sourceScale, 0, 0, sourceScale, 0, 0);
@@ -698,6 +909,351 @@
     paintAsciiScene(1);
   }
 
+  function buildWelcomeMask() {
+    if (!welcomeSection || !welcomeMaskContext || !layout || !glyphProfiles.length) {
+      bridgeWelcomeReady = false;
+      return;
+    }
+
+    const { width, height, dpr, cellWidth, cellHeight, columns, rows } = layout;
+    welcomeMaskCanvas.width = Math.max(1, Math.ceil(width * dpr));
+    welcomeMaskCanvas.height = Math.max(1, Math.ceil(height * dpr));
+    welcomeMaskContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    welcomeMaskContext.clearRect(0, 0, width, height);
+    welcomeMaskContext.textBaseline = "middle";
+    welcomeMaskContext.textAlign = "left";
+
+    const origin = welcomeSection.getBoundingClientRect();
+    const titleBounds = welcomeTitleFrame?.getBoundingClientRect();
+    const reveal = getRevealProgress().welcome;
+    const titleScale = motionPreference.matches ? 1 : mix(0.84, 1, reveal);
+    const titleCenterX = titleBounds ? titleBounds.left + titleBounds.width / 2 : 0;
+    const titleCenterY = titleBounds ? titleBounds.top + titleBounds.height / 2 : 0;
+    const textWalker = document.createTreeWalker(welcomeSection, NodeFilter.SHOW_TEXT);
+
+    while (textWalker.nextNode()) {
+      const textNode = textWalker.currentNode;
+      const parent = textNode.parentElement;
+      const value = textNode.textContent ?? "";
+      if (
+        !parent ||
+        !value.trim() ||
+        parent.closest("[aria-hidden='true'], .visually-hidden, .welcome-title-haze")
+      ) {
+        continue;
+      }
+
+      const style = window.getComputedStyle(parent);
+      welcomeMaskContext.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      welcomeMaskContext.fillStyle = style.color || "#fff";
+      const titleText = Boolean(parent.closest(".welcome-title-frame"));
+      const range = document.createRange();
+
+      for (let offset = 0; offset < value.length;) {
+        const codePoint = value.codePointAt(offset);
+        const character = String.fromCodePoint(codePoint);
+        const end = offset + character.length;
+        range.setStart(textNode, offset);
+        range.setEnd(textNode, end);
+        const rect = range.getBoundingClientRect();
+        offset = end;
+        if (!rect.width || !rect.height || /\s/.test(character)) continue;
+
+        const scale = titleText ? Math.max(0.01, titleScale) : 1;
+        const left = titleText
+          ? titleCenterX + (rect.left - titleCenterX) / scale
+          : rect.left;
+        const top = titleText
+          ? titleCenterY + (rect.top - titleCenterY) / scale
+          : rect.top;
+        const glyphWidth = titleText ? rect.width / scale : rect.width;
+        const glyphHeight = titleText ? rect.height / scale : rect.height;
+        const renderedCharacter = style.textTransform === "uppercase"
+          ? character.toLocaleUpperCase()
+          : style.textTransform === "lowercase"
+            ? character.toLocaleLowerCase()
+            : character;
+        welcomeMaskContext.fillText(
+          renderedCharacter,
+          left - origin.left,
+          top - origin.top + glyphHeight / 2,
+          Math.max(1, glyphWidth * 1.12)
+        );
+      }
+      range.detach?.();
+    }
+
+    const portraitFrame = welcomeSection.querySelector(".welcome-portrait-frame");
+    const portraitBounds = welcomePortrait?.getBoundingClientRect();
+    if (welcomePortrait?.complete && welcomePortrait.naturalWidth && portraitBounds) {
+      const x = portraitBounds.left - origin.left;
+      const y = portraitBounds.top - origin.top;
+      welcomeMaskContext.save();
+      if ("filter" in welcomeMaskContext) welcomeMaskContext.filter = "grayscale(1) contrast(1.25)";
+      welcomeMaskContext.drawImage(welcomePortrait, x, y, portraitBounds.width, portraitBounds.height);
+      welcomeMaskContext.restore();
+    }
+
+    const frameBounds = portraitFrame?.getBoundingClientRect();
+    if (frameBounds) {
+      welcomeMaskContext.save();
+      welcomeMaskContext.strokeStyle = "rgba(255,255,255,0.82)";
+      welcomeMaskContext.lineWidth = 1;
+      welcomeMaskContext.strokeRect(
+        frameBounds.left - origin.left,
+        frameBounds.top - origin.top,
+        frameBounds.width,
+        frameBounds.height
+      );
+      welcomeMaskContext.restore();
+    }
+
+    welcomeSection.querySelectorAll(".social-link").forEach((link) => {
+      const bounds = link.getBoundingClientRect();
+      const href = link.getAttribute("href") ?? "";
+      const token = href.startsWith("mailto:") ? "@" : href.includes("github") ? "GH" : "in";
+      welcomeMaskContext.save();
+      welcomeMaskContext.strokeStyle = "rgba(255,255,255,0.7)";
+      welcomeMaskContext.lineWidth = 1;
+      welcomeMaskContext.beginPath();
+      welcomeMaskContext.arc(
+        bounds.left - origin.left + bounds.width / 2,
+        bounds.top - origin.top + bounds.height / 2,
+        Math.min(bounds.width, bounds.height) * 0.47,
+        0,
+        Math.PI * 2
+      );
+      welcomeMaskContext.stroke();
+      welcomeMaskContext.font = `400 ${Math.max(9, bounds.height * 0.34)}px "IBM Plex Mono", monospace`;
+      welcomeMaskContext.fillStyle = "#fff";
+      welcomeMaskContext.textAlign = "center";
+      welcomeMaskContext.fillText(
+        token,
+        bounds.left - origin.left + bounds.width / 2,
+        bounds.top - origin.top + bounds.height / 2,
+        bounds.width * 0.76
+      );
+      welcomeMaskContext.restore();
+    });
+
+    const source = welcomeMaskContext.getImageData(0, 0, welcomeMaskCanvas.width, welcomeMaskCanvas.height);
+    const cells = [];
+    for (let row = 0; row < rows; row += 1) {
+      const y = row * cellHeight;
+      for (let column = 0; column < columns; column += 1) {
+        const x = column * cellWidth;
+        const samples = SAMPLE_POINTS.map(([offsetX, offsetY]) =>
+          averagePatch(
+            source.data,
+            source.width,
+            source.height,
+            (x + offsetX * cellWidth) * dpr,
+            (y + offsetY * cellHeight) * dpr,
+            1
+          )
+        );
+        const brightness = samples.reduce((sum, value) => sum + value, 0) / samples.length;
+        if (brightness < 0.025) continue;
+        const glyphIndex = chooseBrightnessGlyph(brightness);
+        if (glyphIndex < 0) continue;
+        const cellX = x + cellWidth / 2;
+        const cellY = y + cellHeight / 2;
+        cells.push({
+          x: cellX,
+          y: cellY,
+          character: glyphProfiles[glyphIndex].character,
+          brightness: Math.min(0.98, 0.52 + brightness * 0.72),
+        });
+      }
+    }
+    buildBridgeWelcomeSnapshot(cells);
+  }
+
+  function buildBridgeWelcomeSnapshot(cells) {
+    bridgeWelcomeReady = false;
+    if (!bridgeWelcomeContext || !layout || !cells.length) return;
+
+    const { width, height, dpr, cellWidth, fontSize } = layout;
+    bridgeWelcomeCanvas.width = Math.ceil(width * dpr);
+    bridgeWelcomeCanvas.height = Math.ceil(height * dpr);
+    bridgeWelcomeContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    bridgeWelcomeContext.clearRect(0, 0, width, height);
+    bridgeWelcomeContext.font = `400 ${Math.max(14, fontSize * 1.1)}px "IBM Plex Mono", monospace`;
+    bridgeWelcomeContext.textAlign = "center";
+    bridgeWelcomeContext.textBaseline = "middle";
+    bridgeWelcomeContext.fillStyle = "#fff";
+
+    cells.forEach((cell) => {
+      bridgeWelcomeContext.globalAlpha = cell.brightness;
+      bridgeWelcomeContext.fillText(cell.character, cell.x, cell.y, cellWidth * 1.3);
+    });
+    bridgeWelcomeContext.globalAlpha = 1;
+    bridgeWelcomeReady = true;
+  }
+
+  function bridgeGridRadiusFromU(u) {
+    return bridgeGridSpec.innerRadius +
+      (bridgeGridSpec.outerRadius - bridgeGridSpec.innerRadius) * Math.pow(u, bridgeGridSpec.ringSpacing);
+  }
+
+  function strokeBridgeGridSpokes(ctx, buildProgress, camera) {
+    const firstRadius = mix(bridgeGridSpec.outerRadius, bridgeGridSpec.innerRadius, buildProgress);
+    const span = bridgeGridSpec.outerRadius - firstRadius;
+    const samples = Math.max(2, Math.round(bridgeGridSpec.resolution * span /
+      (bridgeGridSpec.outerRadius - bridgeGridSpec.innerRadius)));
+
+    for (let spoke = 0; spoke < bridgeGridSpec.nSpokes; spoke += 1) {
+      const direction = bridgeGridSpokeDirections[spoke];
+      ctx.beginPath();
+      let previous = projectBridgeDivePoint(firstRadius, direction.cosTheta, direction.sinTheta, camera);
+      let penDown = false;
+      for (let sample = 0; sample < samples; sample += 1) {
+        const radius = firstRadius + span * sample / (samples - 1);
+        const next = projectBridgeDivePoint(radius, direction.cosTheta, direction.sinTheta, camera);
+        if (sample === 0) {
+          previous = next;
+          continue;
+        }
+
+        const segment = clipBridgeDiveSegment(previous, next, camera.near);
+        if (!segment) {
+          penDown = false;
+          previous = next;
+          continue;
+        }
+
+        const [start, end] = segment;
+        const startScreen = projectBridgeDiveToScreen(start, camera);
+        const endScreen = projectBridgeDiveToScreen(end, camera);
+        if (!penDown || previous.depth < camera.near) {
+          ctx.moveTo(startScreen.x, startScreen.y);
+        }
+        ctx.lineTo(endScreen.x, endScreen.y);
+        penDown = next.depth >= camera.near;
+        previous = next;
+      }
+      ctx.stroke();
+    }
+  }
+
+  function strokeBridgeGridRing(ctx, radius, buildProgress, camera, alpha = 1) {
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    let penDown = false;
+    const maxHorizontalDistance = Math.max(
+      bridgeGridSpec.centerX,
+      bridgeGridSpec.width - bridgeGridSpec.centerX
+    );
+    let allVisible = true;
+
+    for (let sample = 0; sample < bridgeGridSpec.resolution; sample += 1) {
+      const direction = bridgeGridRingDirections[sample];
+      const point = projectBridgeDivePoint(radius, direction.cosTheta, direction.sinTheta, camera);
+      if (point.depth < camera.near) {
+        allVisible = false;
+        penDown = false;
+        continue;
+      }
+
+      const screenPoint = projectBridgeDiveToScreen(point, camera);
+      const horizontalProgress = Math.abs(screenPoint.x - bridgeGridSpec.centerX) / maxHorizontalDistance;
+      const visible = buildProgress >= 1 || horizontalProgress <= buildProgress;
+      if (visible) {
+        if (!penDown) ctx.moveTo(screenPoint.x, screenPoint.y);
+        else ctx.lineTo(screenPoint.x, screenPoint.y);
+        penDown = true;
+      } else {
+        allVisible = false;
+        penDown = false;
+      }
+    }
+
+    if (buildProgress >= 1 && allVisible) ctx.closePath();
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBridgeGridFlowingRings(ctx, camera, flowTime, opacity = 1) {
+    const phase = bridgeGridSpec.flowDirection * bridgeGridSpec.flowSpeed * flowTime /
+      bridgeGridSpec.nRings;
+    for (let ring = 0; ring < bridgeGridSpec.nRings; ring += 1) {
+      const rawU = ring / bridgeGridSpec.nRings + phase;
+      const u = rawU - Math.floor(rawU);
+      const edgeAlpha = bridgeGridSpec.fadeEdges
+        ? clamp(Math.min(u / bridgeGridSpec.fadeDistance, (1 - u) / bridgeGridSpec.fadeDistance))
+        : 1;
+      strokeBridgeGridRing(ctx, bridgeGridRadiusFromU(u), 1, camera, edgeAlpha * opacity);
+    }
+  }
+
+  function drawBridgeGrid(ctx, buildProgress, flowTime, camera) {
+    ctx.save();
+    ctx.strokeStyle = bridgeGridSpec.lineColor;
+    ctx.lineWidth = bridgeGridSpec.lineWidth;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    strokeBridgeGridSpokes(ctx, buildProgress, camera);
+
+    const flowBlend = smoothstep(0.9, 1, buildProgress);
+    if (flowBlend < 1) {
+      const staticRingOpacity = 1 - flowBlend;
+      for (let ring = 0; ring < bridgeGridSpec.nRings; ring += 1) {
+        const u = ring / (bridgeGridSpec.nRings - 1);
+        strokeBridgeGridRing(ctx, bridgeGridRadiusFromU(u), buildProgress, camera, staticRingOpacity);
+      }
+    }
+    if (flowBlend > 0) drawBridgeGridFlowingRings(ctx, camera, flowTime, flowBlend);
+    ctx.restore();
+  }
+
+  function drawBridgeWelcomeSnapshot(ctx, progress, throat) {
+    if (!bridgeWelcomeReady || !layout || progress < 0 || progress > 1) return;
+    const plungeProgress = motionPreference.matches
+      ? 0
+      : Math.pow(clamp(progress), bridgeDiveCameraSpec.acceleration);
+    const alpha = motionPreference.matches
+      ? 1
+      : 1 - smoothstep(bridgeSnapshotFadeStart, bridgeSnapshotFadeEnd, plungeProgress);
+    if (alpha <= 0.001) return;
+
+    const { width, height, dpr } = layout;
+    const pull = motionPreference.matches
+      ? 0
+      : smoothstep(bridgeSnapshotPullStart, bridgeIntakeEnd, plungeProgress);
+    const scale = mix(1, 0.22, pull);
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.translate(throat.x, throat.y);
+    ctx.scale(scale, scale);
+    ctx.translate(-throat.x, -throat.y);
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(bridgeWelcomeCanvas, 0, 0, width, height);
+    ctx.restore();
+  }
+
+  function renderBridgeScene(progress) {
+    if (!layout) return;
+    const { width, height, sourceScale } = layout;
+    const viewport = getBridgeGridViewport(width, height);
+    const throat = { x: viewport.throatX, y: viewport.throatY };
+    const camera = getBridgeDiveCamera(motionPreference.matches ? 0 : progress);
+
+    sceneContext.setTransform(sourceScale, 0, 0, sourceScale, 0, 0);
+    sceneContext.fillStyle = "#000";
+    sceneContext.fillRect(0, 0, width, height);
+    const flowTime = !motionPreference.matches && bridgeGridBuildStartedAt !== null
+      ? Math.max(0, elapsed - bridgeGridBuildStartedAt - bridgeGridBuildDuration)
+      : 0;
+    sceneContext.save();
+    sceneContext.translate(viewport.x, viewport.y);
+    sceneContext.scale(viewport.scale, viewport.scale);
+    drawBridgeGrid(sceneContext, bridgeGridBuildProgress, flowTime, camera);
+    sceneContext.restore();
+
+    paintAsciiScene(1, null, true, bridgeGridSpec.lineColor);
+    drawBridgeWelcomeSnapshot(context, progress, throat);
+  }
+
   function updateElapsed(timestamp = performance.now()) {
     elapsed = Math.max(0, (timestamp - startAt) / 1000);
   }
@@ -708,7 +1264,7 @@
   }
 
   function scheduleFrame() {
-    if (!initialized || !onScreen || document.hidden || animationFrame || (paused && !scrollDirty)) return;
+    if (!initialized || !onScreen || document.hidden || animationFrame || (paused && !scrollDirty && !pendingScrollRender)) return;
     animationFrame = requestAnimationFrame(drawFrame);
   }
 
@@ -716,20 +1272,29 @@
     animationFrame = 0;
     if (!onScreen || document.hidden) return;
     const scrollChanged = scrollDirty;
+    if (scrollChanged) pendingScrollRender = true;
     if (!paused) updateElapsed(timestamp);
     if (elapsed >= formationDuration) pageRoot.classList.remove("is-forming");
     updateScrollProgress();
+    const bridgeAnimating = advanceBridgeProgress();
     const reveal = getRevealProgress();
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
-    const sceneVisible = elapsed < formationDuration || reveal.scene < 1;
+    const bridgeProgress = bridgeRenderProgress;
+    const bridgeActive = bridgeAnimating || (bridgeProgress > 0 && bridgeProgress <= 1);
+    const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible && !sceneWasVisible) lastFrameAt = 0;
     sceneWasVisible = sceneVisible;
-    const shouldRender = !lastFrameAt || (!paused && timestamp - lastFrameAt >= 1000 / 30) || (paused && scrollChanged);
+    const frameIntervalElapsed = !lastFrameAt || timestamp - lastFrameAt >= 1000 / 30;
+    const shouldRender = frameIntervalElapsed && (!paused && sceneVisible || pendingScrollRender);
     if (sceneVisible && shouldRender) {
       renderScene(elapsed);
       lastFrameAt = timestamp;
+      pendingScrollRender = false;
     }
-    if (!paused && sceneVisible) scheduleFrame();
+    if (!sceneVisible) pendingScrollRender = false;
+    if ((!paused && sceneVisible && (!bridgeActive || bridgeAnimating || pendingScrollRender)) || pendingScrollRender) {
+      scheduleFrame();
+    }
   }
 
   function resize() {
@@ -738,7 +1303,7 @@
     const width = Math.max(1, bounds.width);
     const height = Math.max(1, bounds.height);
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const maxCells = 7800;
+    const maxCells = 5600;
     let fontSize = width < 620 ? 11 : 13;
     let cellWidth = fontSize * 0.604;
     let cellHeight = fontSize * 1.27;
@@ -760,16 +1325,33 @@
     layout = { width, height, dpr, sourceScale, fontSize, cellWidth, cellHeight, columns, rows };
     glyphCache = new Uint8Array(CACHE_SIZE);
     glyphProfiles = createGlyphProfiles(cellWidth, cellHeight, fontSize);
+    brightnessGlyphs = glyphProfiles
+      .map((glyph, index) => ({ density: glyph.density, index }))
+      .sort((first, second) => first.density - second.density)
+      .map((glyph) => glyph.index);
     recalibrateScrollRange();
     updateScrollProgress();
+    if (!bridgeInitialized) {
+      bridgeRenderProgress = getBridgeProgress();
+      bridgeInitialized = true;
+    } else if (!motionPreference.matches) {
+      advanceBridgeProgress();
+    }
     const reveal = getRevealProgress();
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
-    const sceneVisible = elapsed < formationDuration || reveal.scene < 1;
+    buildWelcomeMask();
+    const bridgeTargetProgress = getBridgeProgress();
+    const bridgeActive = (
+      Math.abs(bridgeTargetProgress - bridgeRenderProgress) >= 0.001 ||
+      (bridgeRenderProgress > 0 && bridgeRenderProgress <= 1)
+    );
+    const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible) {
       renderScene(elapsed);
       lastFrameAt = performance.now();
     }
     sceneWasVisible = sceneVisible;
+    if (bridgeActive) scheduleFrame();
   }
 
   function onMotionPreferenceChange(event) {
@@ -779,11 +1361,13 @@
       pageRoot.classList.remove("is-forming");
       stopFrame();
       paused = true;
+      bridgeRenderProgress = getBridgeProgress();
       scrollDirty = true;
       updateScrollProgress();
       const reveal = getRevealProgress();
       updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
-      const sceneVisible = elapsed < formationDuration || reveal.scene < 1;
+      const reducedBridgeActive = bridgeRenderProgress > 0 && bridgeRenderProgress < 1;
+      const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || reducedBridgeActive;
       if (sceneVisible) {
         renderScene(elapsed);
         lastFrameAt = performance.now();
@@ -842,6 +1426,12 @@
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
+  welcomePortrait?.addEventListener("load", () => {
+    if (!initialized) return;
+    buildWelcomeMask();
+    scrollDirty = true;
+    scheduleFrame();
+  }, { once: true });
 
   Promise.resolve(fontReady).then(() => {
     initialized = true;

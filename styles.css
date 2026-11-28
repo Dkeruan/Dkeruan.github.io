@@ -119,9 +119,11 @@ a:focus-visible {
 
 .horizon-track {
   position: relative;
-  height: 380vh;
-  height: 380svh;
-  height: calc(380svh + var(--horizon-stage-extra, 0px));
+  height: 460vh;
+  height: 460svh;
+  height: calc(460svh + 80svh + var(--horizon-stage-extra, 0px));
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
   background: var(--black);
 }
 
@@ -138,6 +140,15 @@ a:focus-visible {
   z-index: 1;
   background: transparent;
   color: var(--white);
+}
+
+.hero.is-bridge-active {
+  z-index: 4;
+}
+
+.projects-section {
+  position: relative;
+  z-index: 2;
 }
 
 .hero-canvas {
