@@ -26,11 +26,11 @@
   color-scheme: dark;
   --black: #050505;
   --white: #f5f5f2;
-  --paper: #f1f1ee;
-  --ink: #111111;
-  --muted-ink: #515151;
+  --paper: #050505;
+  --ink: #f5f5f2;
+  --muted-ink: #d3d3d0;
   --muted-white: #d3d3d0;
-  --rule-light: rgba(17, 17, 17, 0.24);
+  --rule-light: rgba(245, 245, 242, 0.24);
   --rule-dark: rgba(245, 245, 242, 0.24);
   --page-inset: clamp(1.2rem, 4vw, 4.5rem);
   font-family: "IBM Plex Mono", monospace;
@@ -449,6 +449,72 @@ a:focus-visible {
 .project-list {
   max-width: 84rem;
   margin: 0 auto;
+}
+
+.projects-section .project-list.is-stacked {
+  position: relative;
+  isolation: isolate;
+}
+
+@media (min-width: 811px) and (min-height: 740px) {
+  .projects-section .project-list.is-stacked .project-row {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    align-content: center;
+    padding: clamp(2rem, 5vh, 4rem) clamp(1.5rem, 4vw, 3.5rem);
+    border: 1px solid var(--rule-dark);
+    background: var(--black);
+    transform: scale(var(--stack-scale, 1));
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .projects-section .project-list.is-stacked .project-row:nth-child(1) { z-index: 1; }
+  .projects-section .project-list.is-stacked .project-row:nth-child(2) { z-index: 2; }
+  .projects-section .project-list.is-stacked .project-row:nth-child(3) { z-index: 3; }
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(var(--reveal-x, 0), 32px, 0);
+  transition: opacity 1200ms cubic-bezier(0.2, 0.85, 0.25, 1),
+    transform 1200ms cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+
+.scroll-reveal.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.project-gallery { --reveal-x: 24px; }
+.project-alternate .project-gallery { --reveal-x: -24px; }
+.project-copy { transition-delay: 0ms; }
+.scroll-reveal { transition-delay: 200ms; }
+.project-gallery { transition-delay: 400ms; }
+
+@media (max-width: 810px), (max-height: 739px) {
+  .projects-section .project-list.is-stacked .project-row {
+    position: relative;
+    min-height: 0;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal.is-revealed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .projects-section .project-list.is-stacked .project-row {
+    position: relative;
+    min-height: 0;
+    transform: none;
+  }
 }
 
 .project-row {
