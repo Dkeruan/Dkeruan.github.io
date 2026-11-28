@@ -18,6 +18,8 @@
       visible: false,
       hovered: false,
       focused: false,
+      hasEnteredViewport: false,
+      hasPresentedSlide: false,
       timer: 0,
     };
 
@@ -27,6 +29,7 @@
     };
 
     const show = (nextIndex) => {
+      const previousIndex = state.index;
       state.index = (nextIndex + slides.length) % slides.length;
       const activeImage = slides[state.index].querySelector("img");
       if (activeImage) {
@@ -48,6 +51,10 @@
         const total = String(slides.length).padStart(2, "0");
         counter.textContent = `${current} / ${total}`;
       }
+      if (state.hasPresentedSlide && previousIndex !== state.index && activeImage) {
+        window.PORTFOLIO_ASCII_EFFECTS?.revealImage(activeImage);
+      }
+      state.hasPresentedSlide = true;
     };
 
     show(state.index);
@@ -108,6 +115,11 @@
         const state = states.find((candidate) => candidate.gallery === entry.target);
         if (!state) return;
         state.visible = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+        if (state.visible && !state.hasEnteredViewport) {
+          state.hasEnteredViewport = true;
+          const image = slides[state.index].querySelector("img");
+          if (image) window.PORTFOLIO_ASCII_EFFECTS?.revealImage(image);
+        }
         state.schedule();
       });
     }, { threshold: [0, 0.25] });

@@ -3,7 +3,7 @@
   const nameNodes = document.querySelectorAll("[data-site-name]");
 
   const SITE_NAME = "Daniel Ruan";
-  const GLYPHS = Array.from(".,:;!|/\\-_=+*()[]{}<>iIl1tLrsvxzYVXTUQ0O#%$&@M8");
+  const GLYPHS = window.PORTFOLIO_ASCII?.glyphs ?? Array.from(".,:;!|/\\-_=+*()[]{}<>iIl1tLrsvxzYVXTUQ0O#%$&@M8");
   const SAMPLE_POINTS = [
     [0.19, 0.27],
     [0.5, 0.16],
@@ -54,12 +54,16 @@
   const horizonTrack = hero?.closest("[data-horizon-track]");
   const siteHeader = hero?.querySelector(".site-header");
   const horizonCue = hero?.querySelector(".horizon-cue");
+  const headerAsciiTargets = Array.from(siteHeader?.querySelectorAll(".wordmark-name, .wordmark-detail, .site-nav a") ?? []);
+  if (horizonCue) headerAsciiTargets.push(horizonCue);
   const welcomeSection = document.querySelector("#welcome");
   const pageRoot = document.documentElement;
   const welcomeTitleFrame = welcomeSection?.querySelector(".welcome-title-frame");
   const welcomeTitle = welcomeSection?.querySelector(".welcome-title-sharp");
   const welcomeTitleHaze = welcomeSection?.querySelector(".welcome-title-haze");
   const welcomeDetails = welcomeSection?.querySelector(".welcome-details");
+  const welcomeTitleLines = Array.from(welcomeTitle?.querySelectorAll(":scope > span") ?? []);
+  const welcomeBioParagraphs = Array.from(welcomeSection?.querySelectorAll(".welcome-bio p") ?? []);
   const fontReady = document.fonts?.ready ?? Promise.resolve();
   const CACHE_BITS = 3;
   const CACHE_RANGE = 1 << CACHE_BITS;
@@ -621,6 +625,8 @@
       const opacity = clamp(value).toFixed(3);
       if (node.style.opacity !== opacity) node.style.opacity = opacity;
     };
+    const asciiEffects = window.PORTFOLIO_ASCII_EFFECTS;
+    headerAsciiTargets.forEach((node) => asciiEffects?.setScrollProgress(node, formationReveal));
     if (siteHeader) {
       setOpacity(siteHeader, headerOpacity);
       const headerOffset = motionPreference.matches ? 0 : -28 * headerExitProgress;
@@ -649,7 +655,10 @@
       : smoothstep(0.24, 0.82, welcomeProgress);
     setOpacity(welcomeTitle, sharpTitleProgress);
     setOpacity(welcomeTitleHaze, 1 - sharpTitleProgress);
-    setOpacity(welcomeDetails, motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress));
+    const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
+    setOpacity(welcomeDetails, detailProgress);
+    welcomeTitleLines.forEach((line) => asciiEffects?.setScrollProgress(line, sharpTitleProgress));
+    welcomeBioParagraphs.forEach((paragraph) => asciiEffects?.setScrollProgress(paragraph, detailProgress));
     setOpacity(canvas, 1 - sceneExitProgress);
   }
 
