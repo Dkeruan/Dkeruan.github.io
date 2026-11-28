@@ -151,6 +151,12 @@ a:focus-visible {
   z-index: 2;
 }
 
+.has-horizon-sequence .projects-section {
+  margin-bottom: calc(0px - var(--projects-flow-overlap, 80svh));
+  opacity: 0;
+  will-change: opacity;
+}
+
 .hero-canvas {
   position: absolute;
   inset: 0;
@@ -518,6 +524,11 @@ a:focus-visible {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .has-horizon-sequence .projects-section {
+    opacity: 1;
+    will-change: auto;
   }
 
   .projects-section .project-list.is-stacked .project-row {

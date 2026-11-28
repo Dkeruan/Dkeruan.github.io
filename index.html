@@ -23,7 +23,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=8" />
+    <link rel="stylesheet" href="styles.css?v=10" />
     <script>
       if (!location.hash || location.hash === "#top") {
         if (window.history) window.history.scrollRestoration = "manual";
@@ -38,9 +38,9 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=88" defer></script>
+    <script src="main.js?v=93" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
-    <script src="assets/motion/scroll-presentation.js?v=2" defer></script>
+    <script src="assets/motion/scroll-presentation.js?v=3" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#projects">Skip to projects</a>
@@ -157,6 +157,39 @@
         </div>
 
         <div class="project-list">
+          <article class="project-row project-has-gallery project-alternate">
+            <p class="project-kind">SIGNAL PROCESSING</p>
+            <div class="project-copy">
+              <h3>
+                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
+                  Flight tracker
+                </a>
+              </h3>
+              <p>
+                Using an RTL-SDR, I sampled ADS-B signals from aircraft, demodulated and decoded
+                the transmissions, then used Python to parse aircraft positions and monitor flight
+                paths in an interactive dashboard.
+              </p>
+            </div>
+            <figure class="project-gallery project-gallery-flight" data-project-gallery aria-label="Flight tracker screenshots">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/flight_tracker_screenshot_1.png" alt="Interactive map showing aircraft positions and flight paths" width="867" height="636" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/flight%20tracker_2.png" alt="Aircraft details panel with decoded flight data" width="688" height="966" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 02</span>
+                <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose a flight tracker screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show flight tracker image 1 of 2" aria-pressed="true"><img src="assets/images/flight_tracker_screenshot_1.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show flight tracker image 2 of 2" aria-pressed="false"><img src="assets/images/flight%20tracker_2.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+
           <article class="project-row project-featured project-has-gallery">
             <p class="project-kind">MATERIALS RESEARCH</p>
             <div class="project-copy">
@@ -196,39 +229,6 @@
                   <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"><img src="assets/images/auxetic00002.png" alt="" aria-hidden="true" loading="lazy" /></button>
                   <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"><img src="assets/images/auxetic00003.png" alt="" aria-hidden="true" loading="lazy" /></button>
                   <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show auxetic project image 4 of 4" aria-pressed="false"><img src="assets/images/auxetic00004.png" alt="" aria-hidden="true" loading="lazy" /></button>
-                </div>
-              </figcaption>
-            </figure>
-          </article>
-
-          <article class="project-row project-has-gallery project-alternate">
-            <p class="project-kind">SIGNAL PROCESSING</p>
-            <div class="project-copy">
-              <h3>
-                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
-                  Flight tracker
-                </a>
-              </h3>
-              <p>
-                Using an RTL-SDR, I sampled ADS-B signals from aircraft, demodulated and decoded
-                the transmissions, then used Python to parse aircraft positions and monitor flight
-                paths in an interactive dashboard.
-              </p>
-            </div>
-            <figure class="project-gallery project-gallery-flight" data-project-gallery aria-label="Flight tracker screenshots">
-              <div class="project-gallery-stage">
-                <div class="project-slide is-active" aria-hidden="false">
-                  <img src="assets/images/flight_tracker_screenshot_1.png" alt="Interactive map showing aircraft positions and flight paths" width="867" height="636" loading="lazy" decoding="async" />
-                </div>
-                <div class="project-slide" aria-hidden="true">
-                  <img src="assets/images/flight%20tracker_2.png" alt="Aircraft details panel with decoded flight data" width="688" height="966" loading="lazy" decoding="async" />
-                </div>
-              </div>
-              <figcaption class="project-gallery-caption">
-                <span class="project-gallery-count">01 / 02</span>
-                <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose a flight tracker screenshot">
-                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show flight tracker image 1 of 2" aria-pressed="true"><img src="assets/images/flight_tracker_screenshot_1.png" alt="" aria-hidden="true" loading="lazy" /></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show flight tracker image 2 of 2" aria-pressed="false"><img src="assets/images/flight%20tracker_2.png" alt="" aria-hidden="true" loading="lazy" /></button>
                 </div>
               </figcaption>
             </figure>

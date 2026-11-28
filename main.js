@@ -59,6 +59,7 @@
   const siteHeader = hero?.querySelector(".site-header");
   const horizonCue = hero?.querySelector(".horizon-cue");
   const headerAsciiTargets = Array.from(siteHeader?.querySelectorAll(".wordmark-name, .wordmark-detail, .site-nav a") ?? []);
+  const projectsSection = document.querySelector("#projects");
   const welcomeSection = document.querySelector("#welcome");
   const pageRoot = document.documentElement;
   const welcomeTitleFrame = welcomeSection?.querySelector(".welcome-title-frame");
@@ -267,12 +268,24 @@
   const bridgeSnapshotFadeStart = 0.22;
   const bridgeSnapshotFadeEnd = 0.42;
   const bridgeGridBuildDuration = 1.55;
+  const projectsRevealStart = bridgeEnd;
+  const projectsRevealEnd = 1;
+  const projectsRevealDuration = 1.1;
+  let projectsRevealStartedAt = null;
   const horizonRevealStart = horizonScrollProgress * diveScrollEnd;
   const welcomeRevealStart = Math.max(0, horizonRevealStart - 0.08);
   const welcomeTextStart = welcomeRevealStart;
   const headerExitEnd = 0.12;
   const cueFadeStart = 0.02;
   const cueFadeEnd = 0.12;
+
+  function updateProjectsEntryOffset() {
+    if (!projectsSection || !horizonTrack) return;
+    const offset = landingBuffer() + (1 - projectsRevealEnd) * scrollDistance;
+    pageRoot.style.setProperty("--projects-flow-overlap", `${offset.toFixed(2)}px`);
+  }
+
+  updateProjectsEntryOffset();
 
   document.documentElement.classList.add("has-horizon-sequence");
   if (welcomeSection) welcomeSection.inert = true;
@@ -715,6 +728,7 @@
       }
 
       scrollDistance = sequenceDistance;
+      updateProjectsEntryOffset();
       if (elapsed < formationDuration) {
         scrollProgress = 0;
         scrollDirty = false;
@@ -748,6 +762,7 @@
 
       scrollOrigin = currentScroll;
       scrollDistance = sequenceDistance;
+      updateProjectsEntryOffset();
       scrollProgress = 0;
       scrollDirty = false;
       scrollRangeActivated = true;
@@ -805,6 +820,18 @@
     const bridgeProgress = bridgeRenderProgress;
     const bridgeActive = bridgeProgress > 0 && bridgeProgress < 1;
     const bridgeIn = smoothstep(0, 0.08, bridgeProgress);
+    const projectsGridComplete = bridgeProgress >= 1 && bridgeGridBuildProgress >= 1;
+    if (!projectsGridComplete || scrollProgress < projectsRevealStart) {
+      projectsRevealStartedAt = null;
+    } else if (projectsRevealStartedAt === null && scrollProgress >= projectsRevealEnd) {
+      projectsRevealStartedAt = totalElapsed;
+    }
+    const projectsRevealTimeProgress = projectsRevealStartedAt === null
+      ? 0
+      : smoothstep(0, 1, (totalElapsed - projectsRevealStartedAt) / projectsRevealDuration);
+    const projectsRevealProgress = projectsGridComplete
+      ? projectsRevealTimeProgress * smoothstep(projectsRevealStart, projectsRevealEnd, scrollProgress)
+      : 0;
     const setOpacity = (node, value) => {
       if (!node) return;
       const opacity = clamp(value).toFixed(3);
@@ -823,6 +850,20 @@
     }
     if (horizonCue) {
       setOpacity(horizonCue, cueOpacity);
+    }
+    const projectsVisibleWithoutMotion = motionPreference.matches && scrollProgress >= projectsRevealStart;
+    setOpacity(projectsSection, projectsVisibleWithoutMotion
+      ? 1
+      : projectsRevealProgress);
+    if (projectsSection) {
+      projectsSection.inert = !projectsVisibleWithoutMotion && projectsRevealProgress < 0.98;
+      const previousTop = Number.parseFloat(projectsSection.style.top) || 0;
+      const naturalTop = projectsSection.getBoundingClientRect().top + window.scrollY - previousTop;
+      const revealStartScroll = scrollOrigin + projectsRevealStart * scrollDistance;
+      const revealEndScroll = scrollOrigin + projectsRevealEnd * scrollDistance;
+      const anchoredScroll = clamp(window.scrollY, revealStartScroll, revealEndScroll);
+      const nextTop = `${(anchoredScroll - naturalTop).toFixed(2)}px`;
+      if (projectsSection.style.top !== nextTop) projectsSection.style.top = nextTop;
     }
     setOpacity(welcomeSection, welcomeProgress * (1 - bridgeIn));
     if (welcomeSection) {
@@ -866,6 +907,7 @@
       1,
       horizonTrack.getBoundingClientRect().height - window.innerHeight - landingBuffer()
     );
+    updateProjectsEntryOffset();
     scrollOrigin = scrollRangeActivated
       ? window.scrollY - scrollProgress * scrollDistance
       : trackTop;
@@ -1281,6 +1323,9 @@
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
     const bridgeProgress = bridgeRenderProgress;
     const bridgeActive = bridgeAnimating || (bridgeProgress > 0 && bridgeProgress <= 1);
+    const projectsRevealAnimating = !motionPreference.matches
+      && projectsRevealStartedAt !== null
+      && elapsed - projectsRevealStartedAt < projectsRevealDuration;
     const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible && !sceneWasVisible) lastFrameAt = 0;
     sceneWasVisible = sceneVisible;
@@ -1292,7 +1337,9 @@
       pendingScrollRender = false;
     }
     if (!sceneVisible) pendingScrollRender = false;
-    if ((!paused && sceneVisible && (!bridgeActive || bridgeAnimating || pendingScrollRender)) || pendingScrollRender) {
+    if ((!paused && sceneVisible && (!bridgeActive || bridgeAnimating || pendingScrollRender))
+      || projectsRevealAnimating
+      || pendingScrollRender) {
       scheduleFrame();
     }
   }
