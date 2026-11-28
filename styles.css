@@ -379,22 +379,6 @@ a:focus-visible {
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.65;
-  transition: opacity 180ms ease-out;
-}
-
-.ascii-icon-glyph {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--white);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.08em;
-  opacity: 0;
-  text-shadow: 0 0 10px rgba(245, 245, 242, 0.28);
-  transition: opacity 180ms ease-out;
-  pointer-events: none;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -403,29 +387,12 @@ a:focus-visible {
     box-shadow: 0 2px 14px rgba(245, 245, 242, 0.2);
   }
 
-  .social-link:hover svg {
-    opacity: 0.2;
-  }
-
-  .social-link:hover .ascii-icon-glyph {
-    opacity: 1;
-  }
 }
 
 .social-link:focus-visible,
 .social-link:active {
   border-color: rgba(245, 245, 242, 0.82);
   box-shadow: 0 2px 14px rgba(245, 245, 242, 0.2);
-}
-
-.social-link:focus-visible svg,
-.social-link:active svg {
-  opacity: 0.2;
-}
-
-.social-link:focus-visible .ascii-icon-glyph,
-.social-link:active .ascii-icon-glyph {
-  opacity: 1;
 }
 
 .visually-hidden {

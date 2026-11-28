@@ -222,14 +222,6 @@
     element.addEventListener("focusin", () => startTimedReveal(element, 200));
   });
 
-  document.querySelectorAll(".social-link").forEach((link) => {
-    const mark = document.createElement("span");
-    mark.className = "ascii-icon-glyph";
-    mark.setAttribute("aria-hidden", "true");
-    mark.textContent = link.dataset.asciiMark || GLYPHS[0];
-    link.appendChild(mark);
-  });
-
   document.querySelectorAll(".project-gallery-control").forEach((control, index) => {
     const glyph = document.createElement("span");
     glyph.className = "gallery-ascii-glyph";

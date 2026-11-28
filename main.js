@@ -61,7 +61,6 @@
   const welcomeTitle = welcomeSection?.querySelector(".welcome-title-sharp");
   const welcomeTitleHaze = welcomeSection?.querySelector(".welcome-title-haze");
   const welcomeDetails = welcomeSection?.querySelector(".welcome-details");
-  const welcomeTitleLines = Array.from(welcomeTitle?.querySelectorAll(":scope > span") ?? []);
   const welcomeBioParagraphs = Array.from(welcomeSection?.querySelectorAll(".welcome-bio p") ?? []);
   const fontReady = document.fonts?.ready ?? Promise.resolve();
   const CACHE_BITS = 3;
@@ -656,7 +655,6 @@
     setOpacity(welcomeTitleHaze, 1 - sharpTitleProgress);
     const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
-    welcomeTitleLines.forEach((line) => asciiEffects?.setScrollProgress(line, sharpTitleProgress));
     welcomeBioParagraphs.forEach((paragraph) => asciiEffects?.setScrollProgress(paragraph, detailProgress));
     setOpacity(canvas, 1 - sceneExitProgress);
   }
