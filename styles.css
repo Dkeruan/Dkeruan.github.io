@@ -32,7 +32,6 @@
   --muted-white: #d3d3d0;
   --rule-light: rgba(17, 17, 17, 0.24);
   --rule-dark: rgba(245, 245, 242, 0.24);
-  --ascii-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --page-inset: clamp(1.2rem, 4vw, 4.5rem);
   font-family: "IBM Plex Mono", monospace;
   font-synthesis: none;
@@ -358,14 +357,12 @@ a:focus-visible {
 }
 
 .social-link {
-  position: relative;
   display: grid;
   width: 2.9rem;
   height: 2.9rem;
   place-items: center;
   border: 1px solid var(--rule-dark);
   border-radius: 50%;
-  overflow: hidden;
   color: var(--white);
   text-decoration: none;
   transition: border-color 180ms ease, box-shadow 180ms ease;
@@ -386,7 +383,6 @@ a:focus-visible {
     border-color: rgba(245, 245, 242, 0.82);
     box-shadow: 0 2px 14px rgba(245, 245, 242, 0.2);
   }
-
 }
 
 .social-link:focus-visible,
@@ -627,7 +623,6 @@ a:focus-visible {
 }
 
 .project-gallery-control {
-  position: relative;
   display: grid;
   width: 2.75rem;
   height: 2.75rem;
@@ -648,38 +643,6 @@ a:focus-visible {
   content: "";
   opacity: 0.42;
   transition: opacity 160ms ease-out, transform 160ms ease-out;
-}
-
-.gallery-ascii-glyph {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: currentColor;
-  font-size: 0.84rem;
-  opacity: 0;
-  transition: opacity 160ms ease-out;
-  pointer-events: none;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .project-gallery-control:hover::before {
-    opacity: 0;
-  }
-
-  .project-gallery-control:hover .gallery-ascii-glyph {
-    opacity: 1;
-  }
-}
-
-.project-gallery-control:focus-visible::before,
-.project-gallery-control:active::before {
-  opacity: 0;
-}
-
-.project-gallery-control:focus-visible .gallery-ascii-glyph,
-.project-gallery-control:active .gallery-ascii-glyph {
-  opacity: 1;
 }
 
 .project-gallery-control[aria-pressed="true"]::before {
@@ -814,7 +777,6 @@ a:focus-visible {
 }
 
 .about-artwork-frame {
-  position: relative;
   display: inline-block;
   width: 100%;
   margin: 0 0 0.8rem;
@@ -830,20 +792,20 @@ a:focus-visible {
   height: auto;
 }
 
-.ascii-text-effect {
+.site-header .ascii-text-effect {
   position: relative;
 }
 
-.ascii-text-effect.is-ascii-active {
+.site-header .ascii-text-effect.is-ascii-active {
   color: transparent !important;
   -webkit-text-fill-color: transparent;
 }
 
-.ascii-text-effect.is-ascii-active > .ascii-scramble-overlay {
+.site-header .ascii-text-effect.is-ascii-active > .ascii-scramble-overlay {
   opacity: 1;
 }
 
-.ascii-scramble-overlay {
+.site-header .ascii-scramble-overlay {
   position: absolute;
   z-index: 2;
   inset: 0;
@@ -855,19 +817,6 @@ a:focus-visible {
   opacity: 0;
   pointer-events: none;
   user-select: none;
-}
-
-.ascii-image-overlay {
-  position: absolute;
-  z-index: 3;
-  display: block;
-  opacity: 0.94;
-  transition: opacity 320ms var(--ascii-ease-out);
-  pointer-events: none;
-}
-
-.ascii-image-overlay.is-resolving {
-  opacity: 0;
 }
 
 .contact-section {

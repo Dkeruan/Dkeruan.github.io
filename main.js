@@ -3,7 +3,7 @@
   const nameNodes = document.querySelectorAll("[data-site-name]");
 
   const SITE_NAME = "Daniel Ruan";
-  const GLYPHS = window.PORTFOLIO_ASCII?.glyphs ?? Array.from(".,:;!|/\\-_=+*()[]{}<>iIl1tLrsvxzYVXTUQ0O#%$&@M8");
+  const GLYPHS = Array.from(".,:;!|/\\-_=+*()[]{}<>iIl1tLrsvxzYVXTUQ0O#%$&@M8");
   const SAMPLE_POINTS = [
     [0.19, 0.27],
     [0.5, 0.16],
@@ -61,7 +61,6 @@
   const welcomeTitle = welcomeSection?.querySelector(".welcome-title-sharp");
   const welcomeTitleHaze = welcomeSection?.querySelector(".welcome-title-haze");
   const welcomeDetails = welcomeSection?.querySelector(".welcome-details");
-  const welcomeBioParagraphs = Array.from(welcomeSection?.querySelectorAll(".welcome-bio p") ?? []);
   const fontReady = document.fonts?.ready ?? Promise.resolve();
   const CACHE_BITS = 3;
   const CACHE_RANGE = 1 << CACHE_BITS;
@@ -623,8 +622,7 @@
       const opacity = clamp(value).toFixed(3);
       if (node.style.opacity !== opacity) node.style.opacity = opacity;
     };
-    const asciiEffects = window.PORTFOLIO_ASCII_EFFECTS;
-    headerAsciiTargets.forEach((node) => asciiEffects?.setScrollProgress(node, formationReveal));
+    headerAsciiTargets.forEach((node) => window.PORTFOLIO_ASCII_EFFECTS?.setScrollProgress(node, formationReveal));
     if (siteHeader) {
       setOpacity(siteHeader, headerOpacity);
       const headerOffset = motionPreference.matches ? 0 : -28 * headerExitProgress;
@@ -655,7 +653,6 @@
     setOpacity(welcomeTitleHaze, 1 - sharpTitleProgress);
     const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
-    welcomeBioParagraphs.forEach((paragraph) => asciiEffects?.setScrollProgress(paragraph, detailProgress));
     setOpacity(canvas, 1 - sceneExitProgress);
   }
 
