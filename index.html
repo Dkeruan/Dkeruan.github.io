@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050505" />
+    <meta
+      name="description"
+      content="A personal portfolio of creative work, interests, and projects."
+    />
+    <title>Daniel — Creative Portfolio</title>
+    <link
+      rel="preload"
+      href="assets/fonts/space-grotesk/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/fonts/plex-mono/ibm-plex-mono-400-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      if (!location.hash || location.hash === "#top") {
+        if (window.history) window.history.scrollRestoration = "manual";
+        window.addEventListener("pageshow", () => {
+          const root = document.documentElement;
+          const previousBehavior = root.style.scrollBehavior;
+          root.style.scrollBehavior = "auto";
+          window.scrollTo(0, 0);
+          root.style.scrollBehavior = previousBehavior;
+        }, { once: true });
+      }
+    </script>
+    <script src="assets/motion/blackhole-entry.js" defer></script>
+    <script src="main.js?v=31" defer></script>
+    <script src="assets/motion/project-slideshows.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#projects">Skip to projects</a>
+
+    <main>
+      <div class="horizon-track" data-horizon-track>
+        <section class="hero" id="top" aria-label="Animated ASCII black hole">
+          <canvas
+            class="hero-canvas"
+            id="ascii-scene"
+            role="img"
+              aria-label="An ASCII star and its orbiting planets collapse into a black hole; light bends around a dark shadow while you scroll toward the horizon."
+          ></canvas>
+          <header class="site-header">
+            <a class="wordmark" href="#top">
+              <span class="wordmark-name" data-site-name>Daniel Ruan</span>
+              <span class="wordmark-detail">PERSONAL PORTFOLIO</span>
+            </a>
+
+            <nav class="site-nav" aria-label="Main navigation">
+              <a href="#projects">Projects</a>
+              <a href="#apps">Apps</a>
+              <a href="#skills">Skills</a>
+              <a href="#about">About</a>
+              <a href="#contact">Contact</a>
+            </nav>
+
+          </header>
+          <p class="horizon-cue" aria-hidden="true">SCROLL TO CROSS THE HORIZON</p>
+        </section>
+
+        <section class="welcome-section dark-section" id="welcome" aria-labelledby="welcome-title">
+          <div class="welcome-copy">
+            <div class="welcome-title-frame">
+              <h1 class="welcome-title-sharp" id="welcome-title">
+                <span>Hi,</span>
+                <span>I’m Daniel Ruan.</span>
+              </h1>
+              <div class="welcome-title-haze" aria-hidden="true">
+                <span>Hi,</span>
+                <span>I’m Daniel Ruan.</span>
+              </div>
+            </div>
+
+            <div class="welcome-details">
+              <div class="welcome-bio">
+                <p>
+                  I’m a Chicago-based engineer. I studied physics and economics at the University of
+                  Chicago, earning a B.A. in Economics with a focus in econometrics. My work has
+                  spanned iOS product development, accounting, academic research, and data projects.
+                </p>
+                <p>
+                  I’m drawn to machine learning, AI agents, thoughtful UI/UX, and making complex
+                  ideas useful. Aside from coding, I love painting and playing table tennis.
+                </p>
+              </div>
+
+              <div class="welcome-contact">
+                <figure class="welcome-portrait-frame">
+                  <img
+                    class="welcome-portrait"
+                    src="assets/images/daniel-ruan-portrait.jpg"
+                    alt="Portrait of Daniel Ruan"
+                    width="2496"
+                    height="2299"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </figure>
+                <nav class="social-links" aria-label="Contact and social profiles">
+                  <a class="social-link" href="mailto:dkeruan@gmail.com" aria-label="Email Daniel Ruan">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>
+                      <path d="m4 7 8 6 8-6"></path>
+                    </svg>
+                    <span class="visually-hidden">Email</span>
+                  </a>
+                  <a
+                    class="social-link"
+                    href="https://github.com/Dkeruan"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Daniel Ruan on GitHub"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+                    </svg>
+                    <span class="visually-hidden">GitHub</span>
+                  </a>
+                  <a
+                    class="social-link"
+                    href="https://www.linkedin.com/in/daniel-r742591835/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Daniel Ruan on LinkedIn"
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6Z"></path>
+                      <path d="M2 9h4v12H2z"></path>
+                      <circle cx="4" cy="4" r="2"></circle>
+                    </svg>
+                    <span class="visually-hidden">LinkedIn</span>
+                  </a>
+                </nav>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="projects-section light-section" id="projects" aria-labelledby="projects-title">
+        <div class="section-heading section-heading-plain">
+          <h2 id="projects-title">Selected projects</h2>
+        </div>
+
+        <div class="project-list">
+          <article class="project-row project-featured project-has-gallery">
+            <p class="project-kind">MATERIALS RESEARCH</p>
+            <div class="project-copy">
+              <h3>Auxetic material networks</h3>
+              <p>
+                Auxetic materials have a negative Poisson’s ratio: they widen when stretched and
+                narrow when compressed. That response could make them useful in impact absorbers,
+                filters, and structures designed for specific mechanical behavior. I studied
+                whether disordered polymer-foam networks, rather than regular lattices, could show
+                this behavior. I wrote Python scripts to model foam fibrils as bonds and build 2D
+                networks from simulated node positions, then laser-cut foam samples; I also
+                created 3D network models for printing. I sheared and compressed the samples,
+                tracked marked nodes across image sequences, and used their motion to measure
+                strain and estimate Poisson’s ratio, linking network structure to its mechanical
+                response.
+              </p>
+            </div>
+            <figure class="project-gallery" data-project-slideshow aria-label="Auxetic materials project images">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/auxetic00001png.png" alt="Triangular lattice geometry for an auxetic network" width="169" height="165" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/auxetic00002.png" alt="Dense polymer-foam network with circular pores" width="338" height="318" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/auxetic00003.png" alt="Pale cellular network structure" width="338" height="312" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/auxetic00004.png" alt="Red 3D-printed open-cell network sample" width="329" height="307" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 04</span>
+                <div class="project-gallery-controls" role="group" aria-label="Choose an auxetic project image">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show auxetic project image 1 of 4" aria-pressed="true"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show auxetic project image 4 of 4" aria-pressed="false"></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="project-row project-has-gallery project-alternate">
+            <p class="project-kind">SIGNAL PROCESSING</p>
+            <div class="project-copy">
+              <h3>
+                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
+                  Flight tracker
+                </a>
+              </h3>
+              <p>
+                Using an RTL-SDR, I sampled ADS-B signals from aircraft, demodulated and decoded
+                the transmissions, then used Python to parse aircraft positions and monitor flight
+                paths in an interactive dashboard.
+              </p>
+            </div>
+            <figure class="project-gallery" data-project-slideshow aria-label="Flight tracker screenshots">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/flight_tracker_screenshot_1.png" alt="Interactive map showing aircraft positions and flight paths" width="867" height="636" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/flight%20tracker_2.png" alt="Aircraft details panel with decoded flight data" width="688" height="966" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 02</span>
+                <div class="project-gallery-controls" role="group" aria-label="Choose a flight tracker screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show flight tracker image 1 of 2" aria-pressed="true"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show flight tracker image 2 of 2" aria-pressed="false"></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="project-row project-has-gallery">
+            <p class="project-kind">NATURAL LANGUAGE PROCESSING</p>
+            <div class="project-copy">
+              <h3>Financial headline sentiment</h3>
+              <p>
+                I built a tool for analyzing sentiment about selected companies in financial news.
+                It reads RSS headlines, matches company names and aliases, then uses a fine-tuned
+                DistilBERT model to estimate negative, neutral, and positive sentiment in context.
+                A co-mention network and timeline summarize those estimates alongside the source
+                articles.
+              </p>
+            </div>
+            <figure class="project-gallery" data-project-slideshow aria-label="Financial headline sentiment tool screenshots">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/sentiment_1.png" alt="Company sentiment summary for a selected company" width="870" height="746" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/sentiment_2.png" alt="Timeline chart showing estimated sentiment over time" width="1169" height="695" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 02</span>
+                <div class="project-gallery-controls" role="group" aria-label="Choose a sentiment analysis screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show sentiment analysis image 1 of 2" aria-pressed="true"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show sentiment analysis image 2 of 2" aria-pressed="false"></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="apps-section dark-section" id="apps" aria-labelledby="apps-title">
+        <div class="section-heading section-heading-plain">
+          <h2 id="apps-title">Apps</h2>
+        </div>
+
+        <div class="project-list">
+          <article class="project-row project-has-gallery app-row project-alternate">
+            <p class="project-kind">SELF-CARE / ROUTINES</p>
+            <div class="project-copy">
+              <h3>Doromo</h3>
+              <p>
+                A gentle routine-building app where everyday tasks help you grow a virtual pal.
+                Set reminders, plan focus and rest sessions, choose a mood for each session, and
+                journal your progress.
+              </p>
+            </div>
+            <figure class="project-gallery app-gallery" data-project-slideshow aria-label="Doromo app screenshots">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/doromo_1.png" alt="Doromo task list with a growing virtual companion" width="1290" height="2796" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/doromo_2.png" alt="Doromo reminder scheduling screen" width="1290" height="2796" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/doromo_3.png" alt="Doromo focus and rest timer" width="1290" height="2796" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/doromo_4.png" alt="Doromo mood settings for a focus session" width="1290" height="2796" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/doromo_5.png" alt="Doromo daily journal for reflecting on progress" width="1290" height="2796" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 05</span>
+                <div class="project-gallery-controls" role="group" aria-label="Choose a Doromo screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show Doromo screenshot 1 of 5" aria-pressed="true"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show Doromo screenshot 2 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show Doromo screenshot 3 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show Doromo screenshot 4 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="4" aria-label="Show Doromo screenshot 5 of 5" aria-pressed="false"></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+
+          <article class="project-row project-has-gallery app-row">
+            <p class="project-kind">STRENGTH TRAINING</p>
+            <div class="project-copy">
+              <h3>Repp</h3>
+              <p>
+                Repp helps you build and follow strength-training routines. Browse exercises, log
+                sets and reps, and track your progress. It also reviews your routine and recommends
+                adjustments based on how you’re progressing, helping you decide what to change next.
+              </p>
+            </div>
+            <figure class="project-gallery app-gallery" data-project-slideshow aria-label="Repp app screenshots">
+              <div class="project-gallery-stage">
+                <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/repp1.jpg" alt="Repp workout with planned strength exercises" width="1170" height="2532" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/repp2.jpg" alt="Repp exercise session with sets and reps" width="1170" height="2532" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/repp3.jpg" alt="Repp library of workout routines" width="1170" height="2532" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/repp4.jpg" alt="Repp workout progress screen" width="1170" height="2532" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
+                  <img src="assets/images/repp5.jpg" alt="Repp exercise library with movement examples" width="1170" height="2532" loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <figcaption class="project-gallery-caption">
+                <span class="project-gallery-count">01 / 05</span>
+                <div class="project-gallery-controls" role="group" aria-label="Choose a Repp screenshot">
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show Repp screenshot 1 of 5" aria-pressed="true"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show Repp screenshot 2 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show Repp screenshot 3 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show Repp screenshot 4 of 5" aria-pressed="false"></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="4" aria-label="Show Repp screenshot 5 of 5" aria-pressed="false"></button>
+                </div>
+              </figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="skills-section light-section" id="skills" aria-labelledby="skills-title">
+        <div class="section-heading">
+          <h2 id="skills-title">What I work with</h2>
+          <p>A mix of analytical, technical, product, and creative practice.</p>
+        </div>
+
+        <div class="skills-list">
+          <article class="skill-row">
+            <h3>Research &amp; analysis</h3>
+            <p>Econometrics, experimental design, statistical modeling, and data visualization.</p>
+          </article>
+          <article class="skill-row">
+            <h3>AI &amp; machine learning</h3>
+            <p>Deep learning with CNNs, RNNs/LSTMs, sequence-to-sequence models, and transformers such as DistilBERT; plus NLP, clustering, model evaluation, and AI-agent workflows.</p>
+          </article>
+          <article class="skill-row">
+            <h3>Product &amp; interface</h3>
+            <p>Product research, iOS development, UI/UX design, and Figma.</p>
+          </article>
+          <article class="skill-row">
+            <h3>Web, apps &amp; signal</h3>
+            <p>Python, SQL, HTML/CSS, Streamlit, SQLite, and GNU Radio.</p>
+          </article>
+          <article class="skill-row">
+            <h3>Accounting &amp; operations</h3>
+            <p>Accounting, financial analysis, reporting, and Excel automation.</p>
+          </article>
+          <article class="skill-row">
+            <h3>Creative communication</h3>
+            <p>Digital illustration, animation, video and audio editing, and presentations.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="about-section dark-section" id="about" aria-labelledby="about-title">
+        <div class="section-heading">
+          <h2 id="about-title">About</h2>
+        </div>
+        <div class="about-body">
+          <div class="about-copy">
+            <p>
+              I grew up in the countryside in China and moved to the U.S. when I was ten. I’ve been
+              lucky to find a lot of opportunities here, and I’m grateful for them. I keep learning
+              new things because it’s fun, and I like seeing what I can make with them. I’d love
+              to keep building cool things with smart people.
+            </p>
+          </div>
+          <div class="about-artwork">
+            <h3>MY PAINTINGS</h3>
+            <p class="about-artwork-note">
+              I only started digital painting about a month ago, so these are a few of my first pieces.
+              I’m having fun learning as I go.
+            </p>
+            <div class="about-artwork-gallery">
+              <figure class="about-artwork-frame">
+                <img src="assets/images/artwork_1.png" alt="Digital painting of a woman beside an ornate sword" width="2700" height="4246" loading="lazy" decoding="async" />
+              </figure>
+              <figure class="about-artwork-frame">
+                <img src="assets/images/artwork_2.png" alt="Fantasy portrait of a blue-haired woman" width="2582" height="2275" loading="lazy" decoding="async" />
+              </figure>
+              <figure class="about-artwork-frame">
+                <img src="assets/images/artwork3.jpg" alt="Digital portrait of a woman resting her cheek on her hand" width="3754" height="5400" loading="lazy" decoding="async" />
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="contact-section light-section" id="contact" aria-labelledby="contact-title">
+        <div>
+          <h2 id="contact-title">Contact</h2>
+          <p>Have something in mind? <a href="mailto:dkeruan@gmail.com">I’d love to hear from you.</a></p>
+        </div>
+        <a class="back-to-top" href="#top">Back to top</a>
+        <p class="footer-signoff"><span data-site-name>Daniel Ruan</span> · PERSONAL PORTFOLIO</p>
+      </footer>
+    </main>
+  </body>
+</html>
