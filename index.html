@@ -23,7 +23,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=21" />
+    <link rel="stylesheet" href="styles.css?v=26" />
     <script>
       if (window.history) window.history.scrollRestoration = "manual";
       let entryInputStarted = false;
@@ -97,6 +97,7 @@
         <nav class="site-nav" aria-label="Main navigation">
           <a href="#projects">Projects</a>
           <a href="#apps">Apps</a>
+          <a href="#blog">Blog</a>
           <a href="#skills">Skills</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
@@ -203,15 +204,27 @@
             <p class="project-kind">SIGNAL PROCESSING</p>
             <div class="project-copy">
               <h3>
-                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
-                  Flight tracker
-                </a>
+                <a href="blog/flight-path-tracking/index.html">Flight tracker</a>
               </h3>
               <p>
                 Using an RTL-SDR, I sampled ADS-B signals from aircraft, demodulated and decoded
                 the transmissions, then used Python to parse aircraft positions and monitor flight
                 paths in an interactive dashboard.
               </p>
+              <nav class="project-links" aria-label="Flight tracker links">
+                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
+                  <span>GitHub</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5 11 11 5M5.5 5H11v5.5" />
+                  </svg>
+                </a>
+                <a href="blog/flight-path-tracking/index.html">
+                  <span>Blog</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5 11 11 5M5.5 5H11v5.5" />
+                  </svg>
+                </a>
+              </nav>
             </div>
             <figure class="project-gallery project-gallery-flight" data-project-gallery aria-label="Flight tracker screenshots">
               <div class="project-gallery-stage">
@@ -400,6 +413,56 @@
                   <button class="project-gallery-control" type="button" data-slide-to="4" aria-label="Show Repp screenshot 5 of 5" aria-pressed="false"></button>
                 </div>
               </figcaption>
+            </figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="blog-section dark-section" id="blog" aria-labelledby="blog-title">
+        <div class="blog-section-inner">
+          <div class="section-heading blog-heading">
+            <div class="blog-heading-copy">
+              <h2 id="blog-title">Blog</h2>
+              <p>Longer notes on the ideas, experiments, and questions behind my projects.</p>
+            </div>
+          </div>
+
+          <article class="blog-entry">
+            <p class="blog-entry-kind">PROJECT NOTES <span>·</span> SIGNAL PROCESSING</p>
+            <div class="blog-entry-copy">
+              <h3 class="blog-entry-title">
+                <a href="blog/flight-path-tracking/index.html">Building a Local ADS-B Flight Tracker with RTL-SDR and GNU Radio</a>
+              </h3>
+              <p>
+                Follow an aircraft broadcast from the antenna through GNU Radio and Python to a local map,
+                with the practical lessons and troubleshooting along the way.
+              </p>
+              <nav class="blog-entry-links" aria-label="Flight tracker article links">
+                <a href="blog/flight-path-tracking/index.html">
+                  <span>Read the post</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5 11 11 5M5.5 5H11v5.5" />
+                  </svg>
+                </a>
+                <a href="https://github.com/Dkeruan/RTL-SDR-Flight-Tracker" target="_blank" rel="noreferrer">
+                  <span>GitHub</span>
+                  <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                    <path d="M5 11 11 5M5.5 5H11v5.5" />
+                  </svg>
+                </a>
+              </nav>
+            </div>
+            <figure class="blog-entry-preview">
+              <a href="blog/flight-path-tracking/index.html" aria-label="Read the Flight Tracker post">
+                <img
+                  src="assets/images/flight_tracker_screenshot_1.png"
+                  alt="Flight tracker dashboard showing aircraft positions and received paths on a map"
+                  width="867"
+                  height="636"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </a>
             </figure>
           </article>
         </div>
