@@ -261,14 +261,17 @@
   })();
   const diveScrollEnd = 0.88;
   const welcomeHoldStart = 0.6;
-  const bridgeStart = 0.6;
+  // Leave a short, natural scroll runway after the welcome copy resolves.
+  // The sequence spans about 3.6 viewport-heights, so 0.03 progress is ~0.1vh.
+  const bridgeStart = welcomeHoldStart + 0.03;
   const bridgeEnd = 0.96;
   const bridgeSnapshotPullStart = 0.02;
   const bridgeIntakeEnd = 0.34;
   const bridgeSnapshotFadeStart = 0.22;
   const bridgeSnapshotFadeEnd = 0.42;
   const bridgeGridBuildDuration = 1.55;
-  const projectsRevealStart = bridgeEnd;
+  // Match the welcome transition's short scroll runway after the grid settles.
+  const projectsRevealStart = bridgeEnd + 0.03;
   const projectsRevealEnd = 1;
   const projectsRevealDuration = 1.1;
   let projectsRevealStartedAt = null;
@@ -661,7 +664,13 @@
     }
   }
 
-  function paintAsciiScene(lightVisibility = 1, brightnessAt = null, useBrightnessRamp = false, glyphColor = "#fff") {
+  function paintAsciiScene(
+    lightVisibility = 1,
+    brightnessAt = null,
+    useBrightnessRamp = false,
+    glyphColor = "#fff",
+    glyphOpacityMultiplier = 1
+  ) {
     const { width, height, dpr, sourceScale, cellWidth, cellHeight, columns, rows } = layout;
     const source = sceneContext.getImageData(0, 0, sceneCanvas.width, sceneCanvas.height);
     context.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -698,7 +707,7 @@
         const glyphOpacity = useBrightnessRamp
           ? (0.28 + average * 0.7) * 1.14
           : 0.46 + maximum * 0.62;
-        context.globalAlpha = Math.min(0.98, glyphOpacity) * lightVisibility;
+        context.globalAlpha = Math.min(0.98, glyphOpacity * glyphOpacityMultiplier) * lightVisibility;
         context.fillStyle = glyphColor;
         context.fillText(
           glyphProfiles[glyphIndex].character,
@@ -823,15 +832,13 @@
     const projectsGridComplete = bridgeProgress >= 1 && bridgeGridBuildProgress >= 1;
     if (!projectsGridComplete || scrollProgress < projectsRevealStart) {
       projectsRevealStartedAt = null;
-    } else if (projectsRevealStartedAt === null && scrollProgress >= projectsRevealEnd) {
+    } else if (projectsRevealStartedAt === null && scrollProgress >= projectsRevealStart) {
       projectsRevealStartedAt = totalElapsed;
     }
     const projectsRevealTimeProgress = projectsRevealStartedAt === null
       ? 0
       : smoothstep(0, 1, (totalElapsed - projectsRevealStartedAt) / projectsRevealDuration);
-    const projectsRevealProgress = projectsGridComplete
-      ? projectsRevealTimeProgress * smoothstep(projectsRevealStart, projectsRevealEnd, scrollProgress)
-      : 0;
+    const projectsRevealProgress = projectsGridComplete ? projectsRevealTimeProgress : 0;
     const setOpacity = (node, value) => {
       if (!node) return;
       const opacity = clamp(value).toFixed(3);
@@ -894,8 +901,9 @@
     const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
     const bridgeFade = smoothstep(0.92, 0.985, bridgeProgress);
+    const bridgeHandoffFade = bridgeFade * (0.7 + 0.3 * projectsRevealProgress);
     const bridgeCanvasOpacity = bridgeProgress > 0
-      ? bridgeIn * (1 - bridgeFade * 0.7)
+      ? bridgeIn * (1 - bridgeHandoffFade)
       : 1 - sceneExitProgress;
     setOpacity(canvas, bridgeCanvasOpacity);
   }
@@ -1292,7 +1300,7 @@
     drawBridgeGrid(sceneContext, bridgeGridBuildProgress, flowTime, camera);
     sceneContext.restore();
 
-    paintAsciiScene(1, null, true, bridgeGridSpec.lineColor);
+    paintAsciiScene(1, null, true, bridgeGridSpec.lineColor, 1.35);
     drawBridgeWelcomeSnapshot(context, progress, throat);
   }
 

@@ -23,7 +23,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=10" />
+    <link rel="stylesheet" href="styles.css?v=13" />
     <script>
       if (!location.hash || location.hash === "#top") {
         if (window.history) window.history.scrollRestoration = "manual";
@@ -38,8 +38,9 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=93" defer></script>
+    <script src="main.js?v=97" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
+    <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=3" defer></script>
   </head>
   <body>
@@ -210,13 +211,13 @@
             <figure class="project-gallery project-gallery-auxetic" data-project-gallery aria-label="Auxetic materials project images">
               <div class="project-gallery-stage">
                 <div class="project-slide is-active" aria-hidden="false">
+                  <img src="assets/images/auxetic00003.png" alt="Pale cellular network structure" width="338" height="312" loading="lazy" decoding="async" />
+                </div>
+                <div class="project-slide" aria-hidden="true">
                   <img src="assets/images/auxetic00001png.png" alt="Triangular lattice geometry for an auxetic network" width="169" height="165" loading="lazy" decoding="async" />
                 </div>
                 <div class="project-slide" aria-hidden="true">
                   <img src="assets/images/auxetic00002.png" alt="Dense polymer-foam network with circular pores" width="338" height="318" loading="lazy" decoding="async" />
-                </div>
-                <div class="project-slide" aria-hidden="true">
-                  <img src="assets/images/auxetic00003.png" alt="Pale cellular network structure" width="338" height="312" loading="lazy" decoding="async" />
                 </div>
                 <div class="project-slide" aria-hidden="true">
                   <img src="assets/images/auxetic00004.png" alt="Red 3D-printed open-cell network sample" width="329" height="307" loading="lazy" decoding="async" />
@@ -225,9 +226,9 @@
               <figcaption class="project-gallery-caption">
                 <span class="project-gallery-count">01 / 04</span>
                 <div class="project-gallery-controls project-gallery-thumbnails" role="group" aria-label="Choose an auxetic project image">
-                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show auxetic project image 1 of 4" aria-pressed="true"><img src="assets/images/auxetic00001png.png" alt="" aria-hidden="true" loading="lazy" /></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"><img src="assets/images/auxetic00002.png" alt="" aria-hidden="true" loading="lazy" /></button>
-                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"><img src="assets/images/auxetic00003.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="0" aria-label="Show auxetic project image 1 of 4" aria-pressed="true"><img src="assets/images/auxetic00003.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="1" aria-label="Show auxetic project image 2 of 4" aria-pressed="false"><img src="assets/images/auxetic00001png.png" alt="" aria-hidden="true" loading="lazy" /></button>
+                  <button class="project-gallery-control" type="button" data-slide-to="2" aria-label="Show auxetic project image 3 of 4" aria-pressed="false"><img src="assets/images/auxetic00002.png" alt="" aria-hidden="true" loading="lazy" /></button>
                   <button class="project-gallery-control" type="button" data-slide-to="3" aria-label="Show auxetic project image 4 of 4" aria-pressed="false"><img src="assets/images/auxetic00004.png" alt="" aria-hidden="true" loading="lazy" /></button>
                 </div>
               </figcaption>
@@ -274,9 +275,12 @@
 
         <div class="project-list">
           <article class="project-row project-has-gallery app-row project-alternate">
-            <p class="project-kind">SELF-CARE / ROUTINES</p>
             <div class="project-copy">
-              <h3>Doromo</h3>
+              <p class="project-kind">SELF-CARE / ROUTINES</p>
+              <h3 class="app-title">
+                <img class="app-icon" src="assets/images/doromo_icon.png" alt="" width="56" height="56" decoding="async" />
+                <span>Doromo</span>
+              </h3>
               <p>
                 A gentle routine-building app where everyday tasks help you grow a virtual pal.
                 Set reminders, plan focus and rest sessions, choose a mood for each session, and
@@ -315,9 +319,12 @@
           </article>
 
           <article class="project-row project-has-gallery app-row">
-            <p class="project-kind">STRENGTH TRAINING</p>
             <div class="project-copy">
-              <h3>Repp</h3>
+              <p class="project-kind">STRENGTH TRAINING</p>
+              <h3 class="app-title">
+                <img class="app-icon" src="assets/images/repp_icon.png" alt="" width="56" height="56" decoding="async" />
+                <span>Repp</span>
+              </h3>
               <p>
                 Repp helps you build and follow strength-training routines. Browse exercises, log
                 sets and reps, and track your progress. It also reviews your routine and recommends
@@ -412,18 +419,33 @@
             </p>
             <div class="about-artwork-gallery">
               <figure class="about-artwork-frame">
-                <img src="assets/images/artwork_1.png" alt="Digital painting of a woman beside an ornate sword" width="2700" height="4246" loading="lazy" decoding="async" />
+                <button class="about-artwork-zoom" type="button" data-artwork-zoom aria-haspopup="dialog" aria-controls="artwork-lightbox" aria-label="Zoom in: Digital painting of a woman beside an ornate sword">
+                  <img src="assets/images/artwork_1.png" alt="Digital painting of a woman beside an ornate sword" width="2700" height="4246" loading="lazy" decoding="async" />
+                  <svg class="artwork-zoom-indicator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 5 5M10.8 8v5.6M8 10.8h5.6"/></svg>
+                </button>
               </figure>
               <figure class="about-artwork-frame">
-                <img src="assets/images/artwork_2.png" alt="Fantasy portrait of a blue-haired woman" width="2582" height="2275" loading="lazy" decoding="async" />
+                <button class="about-artwork-zoom" type="button" data-artwork-zoom aria-haspopup="dialog" aria-controls="artwork-lightbox" aria-label="Zoom in: Fantasy portrait of a blue-haired woman">
+                  <img src="assets/images/artwork_2.png" alt="Fantasy portrait of a blue-haired woman" width="2582" height="2275" loading="lazy" decoding="async" />
+                  <svg class="artwork-zoom-indicator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 5 5M10.8 8v5.6M8 10.8h5.6"/></svg>
+                </button>
               </figure>
               <figure class="about-artwork-frame">
-                <img src="assets/images/artwork3.jpg" alt="Digital portrait of a woman resting her cheek on her hand" width="3754" height="5400" loading="lazy" decoding="async" />
+                <button class="about-artwork-zoom" type="button" data-artwork-zoom aria-haspopup="dialog" aria-controls="artwork-lightbox" aria-label="Zoom in: Digital portrait of a woman resting her cheek on her hand">
+                  <img src="assets/images/artwork3.jpg" alt="Digital portrait of a woman resting her cheek on her hand" width="3754" height="5400" loading="lazy" decoding="async" />
+                  <svg class="artwork-zoom-indicator" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.2"/><path d="m15.4 15.4 5 5M10.8 8v5.6M8 10.8h5.6"/></svg>
+                </button>
               </figure>
             </div>
           </div>
         </div>
       </section>
+
+      <dialog class="artwork-lightbox" id="artwork-lightbox" aria-label="Enlarged artwork">
+        <button class="artwork-lightbox-close" type="button" aria-label="Close enlarged artwork">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </dialog>
 
       <footer class="contact-section light-section" id="contact" aria-labelledby="contact-title">
         <div>

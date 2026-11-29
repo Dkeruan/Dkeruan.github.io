@@ -771,9 +771,34 @@ a:focus-visible {
   object-fit: contain;
 }
 
-.app-gallery {
-  width: clamp(14rem, 18vw, 15rem);
+.project-row.app-row .project-copy,
+.project-row.app-row .app-gallery {
+  grid-row: 1;
+}
+
+.project-row.app-row .project-kind {
+  margin-bottom: 0.85rem;
+}
+
+.project-row.project-has-gallery .app-gallery {
+  width: clamp(9.8rem, 12.6vw, 10.5rem);
   justify-self: center;
+}
+
+.app-title {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.app-icon {
+  flex: 0 0 2.8rem;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid rgba(245, 245, 242, 0.28);
+  border-radius: 0.8rem;
+  object-fit: cover;
 }
 
 .app-gallery .project-gallery-stage {
@@ -911,6 +936,108 @@ a:focus-visible {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.about-artwork-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  cursor: zoom-in;
+}
+
+.about-artwork-zoom:focus-visible,
+.artwork-lightbox-close:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.artwork-zoom-indicator {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  width: 1.1rem;
+  height: 1.1rem;
+  box-sizing: content-box;
+  padding: 0.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.76);
+  color: white;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  transition: background-color 150ms ease-out, transform 150ms ease-out;
+}
+
+.about-artwork-zoom:hover .artwork-zoom-indicator {
+  transform: scale(1.06);
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.artwork-lightbox {
+  position: fixed;
+  inset: 0;
+  width: max-content;
+  max-width: 92vw;
+  max-height: 94svh;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid rgba(245, 245, 242, 0.34);
+  padding: 0.45rem;
+  background: #080808;
+  color: var(--white);
+}
+
+.artwork-lightbox:not([open]) {
+  display: none;
+}
+
+.artwork-lightbox[open] {
+  display: grid;
+  grid-template-rows: 2.8rem minmax(0, 1fr);
+  align-items: center;
+}
+
+.artwork-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.92);
+}
+
+.artwork-lightbox-close {
+  display: grid;
+  width: 2.6rem;
+  height: 2.6rem;
+  align-items: center;
+  justify-items: center;
+  justify-self: end;
+  border: 1px solid rgba(245, 245, 242, 0.42);
+  border-radius: 50%;
+  background: #111;
+  color: var(--white);
+  cursor: pointer;
+}
+
+.artwork-lightbox-close svg {
+  width: 1.1rem;
+  height: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.artwork-lightbox-image {
+  display: block;
+  max-width: calc(92vw - 1rem);
+  max-height: calc(94svh - 4rem);
+  width: auto;
+  height: auto;
+  object-fit: contain;
 }
 
 .site-header .ascii-text-effect {
@@ -1077,7 +1204,7 @@ a:focus-visible {
   }
 
   .project-row.project-has-gallery .app-gallery {
-    width: clamp(14rem, 22vw, 15rem);
+    width: clamp(9.8rem, 15.4vw, 10.5rem);
     justify-self: center;
   }
 
@@ -1160,7 +1287,7 @@ a:focus-visible {
   }
 
   .project-row.project-has-gallery .app-gallery {
-    width: min(100%, 15rem);
+    width: min(100%, 10.5rem);
     justify-self: center;
   }
 
