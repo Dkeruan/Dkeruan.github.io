@@ -1437,3 +1437,9 @@ a:focus-visible {
     margin-top: 0.45rem;
   }
 }
+
+@media (max-width: 620px) {
+  .project-gallery-flight .project-gallery-stage {
+    aspect-ratio: 0.95 / 1;
+  }
+}
