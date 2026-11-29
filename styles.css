@@ -771,18 +771,41 @@ a:focus-visible {
   object-fit: contain;
 }
 
+.project-row.app-row,
+.project-row.app-row.project-alternate {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: clamp(1.75rem, 3.2vw, 2rem);
+}
+
 .project-row.app-row .project-copy,
 .project-row.app-row .app-gallery {
   grid-row: 1;
 }
 
-.project-row.app-row .project-kind {
-  margin-bottom: 0.85rem;
+.project-row.app-row .project-copy {
+  grid-column: 1;
+  align-self: start;
+  padding-top: clamp(1.5rem, 3vw, 2.25rem);
 }
 
-.project-row.project-has-gallery .app-gallery {
-  width: clamp(9.8rem, 12.6vw, 10.5rem);
+.project-row.app-row .app-gallery {
+  grid-column: 2;
+  width: clamp(17rem, 23vw, 19rem);
   justify-self: center;
+}
+
+.project-row.app-row.project-alternate .project-copy {
+  grid-column: 2;
+}
+
+.project-row.app-row.project-alternate .app-gallery {
+  grid-column: 1;
+  justify-self: center;
+}
+
+.project-row.app-row .project-kind {
+  margin-bottom: 0.85rem;
 }
 
 .app-title {
@@ -1204,7 +1227,35 @@ a:focus-visible {
   }
 
   .project-row.project-has-gallery .app-gallery {
-    width: clamp(9.8rem, 15.4vw, 10.5rem);
+    width: clamp(14rem, 22vw, 15rem);
+    justify-self: center;
+  }
+
+  .project-row.app-row,
+  .project-row.app-row.project-alternate {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .project-row.app-row .project-copy,
+  .project-row.app-row .app-gallery {
+    grid-row: 1;
+  }
+
+  .project-row.app-row .project-copy {
+    grid-column: 1;
+  }
+
+  .project-row.app-row .app-gallery {
+    grid-column: 2;
+    width: clamp(16rem, 25vw, 17rem);
+  }
+
+  .project-row.app-row.project-alternate .project-copy {
+    grid-column: 2;
+  }
+
+  .project-row.app-row.project-alternate .app-gallery {
+    grid-column: 1;
     justify-self: center;
   }
 
@@ -1275,6 +1326,10 @@ a:focus-visible {
     margin-top: 0.5rem;
   }
 
+  .project-row.app-row .project-copy {
+    padding-top: 0;
+  }
+
   .project-row.project-alternate.project-has-gallery {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1287,7 +1342,7 @@ a:focus-visible {
   }
 
   .project-row.project-has-gallery .app-gallery {
-    width: min(100%, 10.5rem);
+    width: min(100%, 16rem);
     justify-self: center;
   }
 
