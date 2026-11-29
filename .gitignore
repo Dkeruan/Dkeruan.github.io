@@ -2,3 +2,5 @@
 /.impeccable/
 /PRODUCT.md
 /reference/
+# Local third-party ASCII reference checkouts, if copied into this project.
+ascii_reference/repos/

@@ -19,7 +19,7 @@
       });
     }, { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
     revealTargets.forEach((target) => {
-      if (target.closest(".projects-section")) return;
+      if (target.closest(".projects-section, .about-section")) return;
       target.classList.add("scroll-reveal");
       observer.observe(target);
     });
