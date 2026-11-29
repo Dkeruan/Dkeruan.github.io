@@ -66,6 +66,7 @@
   const projectsSection = document.querySelector("#projects");
   const projectsHeading = projectsSection?.querySelector(".section-heading");
   const projectsList = projectsSection?.querySelector(".project-list");
+  const projectsLinks = document.querySelectorAll('.site-nav a[href="#projects"], .skip-link[href="#projects"]');
   const landingLinks = document.querySelectorAll(".wordmark, .back-to-top");
   const welcomeSection = document.querySelector("#welcome");
   const pageRoot = document.documentElement;
@@ -315,6 +316,45 @@
       cardsEnd: 1,
     };
   }
+
+  projectsLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+
+      if (window.location.hash !== "#projects") {
+        window.history.pushState(null, "", "#projects");
+      }
+
+      // Projects are revealed at the end of the bridge timeline. Route directly
+      // to that endpoint so a hash link never lands on its hidden section first.
+      if (!scrollRangeActivated) {
+        scrollDirty = true;
+        updateScrollProgress();
+      }
+      const maxScroll = Math.max(
+        0,
+        Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight
+      );
+      const destination = clamp(scrollOrigin + scrollDistance, 0, maxScroll);
+      const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+      document.documentElement.style.scrollBehavior = "auto";
+      window.scrollTo({ top: destination, behavior: "auto" });
+      document.documentElement.style.scrollBehavior = previousScrollBehavior;
+
+      if (elapsed < formationDuration) {
+        elapsed = formationDuration;
+        startAt = performance.now() - elapsed * 1000;
+      }
+      scrollDirty = true;
+      updateScrollProgress();
+      advanceBridgeProgress();
+      const reveal = getRevealProgress();
+      updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
+      pendingScrollRender = true;
+      scheduleFrame();
+    });
+  });
 
   function updateProjectsEntryOffset() {
     if (!projectsSection || !horizonTrack) return;
