@@ -268,9 +268,8 @@
   })();
   const diveScrollEnd = 0.88;
   const welcomeHoldStart = 0.6;
-  // Leave a short, natural scroll runway after the welcome copy resolves.
-  // The core sequence keeps its original scroll length; the added project runway
-  // is reserved for a pause after the bridge finishes.
+  // Keep the welcome beat within the original scroll timing; the project runway
+  // remains reserved for the selected-projects reveal after the bridge.
   const bridgeStart = welcomeHoldStart + 0.03;
   const bridgeEnd = 0.96;
   const bridgeSnapshotFadeStart = 0.64;
@@ -979,7 +978,7 @@
       : smoothstep(0.24, 0.82, welcomeProgress);
     setOpacity(welcomeTitle, sharpTitleProgress);
     setOpacity(welcomeTitleHaze, 1 - sharpTitleProgress);
-    const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
+    const detailProgress = motionPreference.matches ? 1 : smoothstep(0.66, 0.9, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
     const bridgeFade = smoothstep(0.92, 0.985, bridgeProgress);
     const bridgeHandoffFade = bridgeFade * (0.7 + 0.3 * projectsTitleProgress);
@@ -1005,7 +1004,7 @@
   function renderScene(totalElapsed) {
     if (!layout || !glyphProfiles.length) return;
     const bridgeProgress = bridgeRenderProgress;
-    if (bridgeProgress > 0 && bridgeProgress <= 1) {
+    if (bridgeProgress > 0 && bridgeProgress < 1) {
       renderBridgeScene(bridgeProgress);
       return;
     }
@@ -1568,7 +1567,7 @@
     const reveal = getRevealProgress();
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
     const bridgeProgress = bridgeRenderProgress;
-    const bridgeActive = bridgeAnimating || (bridgeProgress > 0 && bridgeProgress <= 1);
+    const bridgeActive = bridgeAnimating || (bridgeProgress > 0 && bridgeProgress < 1);
     const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible && !sceneWasVisible) lastFrameAt = 0;
     sceneWasVisible = sceneVisible;
@@ -1637,7 +1636,7 @@
     const bridgeTargetProgress = getBridgeProgress();
     const bridgeActive = (
       Math.abs(bridgeTargetProgress - bridgeRenderProgress) >= 0.001 ||
-      (bridgeRenderProgress > 0 && bridgeRenderProgress <= 1)
+      (bridgeRenderProgress > 0 && bridgeRenderProgress < 1)
     );
     const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible) {

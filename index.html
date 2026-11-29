@@ -4,6 +4,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050505" />
+    <script>
+      document.documentElement.classList.add("has-horizon-sequence");
+      if (window.history) window.history.scrollRestoration = "manual";
+      window.scrollTo(0, 0);
+    </script>
     <meta
       name="description"
       content="A personal portfolio of creative work, interests, and projects."
@@ -23,9 +28,8 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=26" />
+    <link rel="stylesheet" href="styles.css?v=27" />
     <script>
-      if (window.history) window.history.scrollRestoration = "manual";
       let entryInputStarted = false;
       let entryTouchY = null;
       const noteEntryInput = () => { entryInputStarted = true; };
@@ -78,7 +82,7 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=104" defer></script>
+    <script src="main.js?v=105" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=3" defer></script>
