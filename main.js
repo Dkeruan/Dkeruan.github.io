@@ -56,10 +56,13 @@
   const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
   const hero = canvas.closest(".hero");
   const horizonTrack = hero?.closest("[data-horizon-track]");
-  const siteHeader = hero?.querySelector(".site-header");
+  const siteHeader = document.querySelector(".site-header");
   const horizonCue = hero?.querySelector(".horizon-cue");
   const headerAsciiTargets = Array.from(siteHeader?.querySelectorAll(".wordmark-name, .wordmark-detail, .site-nav a") ?? []);
   const projectsSection = document.querySelector("#projects");
+  const projectsHeading = projectsSection?.querySelector(".section-heading");
+  const projectsList = projectsSection?.querySelector(".project-list");
+  const landingLinks = document.querySelectorAll(".wordmark, .back-to-top");
   const welcomeSection = document.querySelector("#welcome");
   const pageRoot = document.documentElement;
   const welcomeTitleFrame = welcomeSection?.querySelector(".welcome-title-frame");
@@ -262,7 +265,8 @@
   const diveScrollEnd = 0.88;
   const welcomeHoldStart = 0.6;
   // Leave a short, natural scroll runway after the welcome copy resolves.
-  // The sequence spans about 3.6 viewport-heights, so 0.03 progress is ~0.1vh.
+  // The core sequence keeps its original scroll length; the added project runway
+  // is reserved for a pause after the bridge finishes.
   const bridgeStart = welcomeHoldStart + 0.03;
   const bridgeEnd = 0.96;
   const bridgeSnapshotPullStart = 0.02;
@@ -270,21 +274,50 @@
   const bridgeSnapshotFadeStart = 0.22;
   const bridgeSnapshotFadeEnd = 0.42;
   const bridgeGridBuildDuration = 1.55;
-  // Match the welcome transition's short scroll runway after the grid settles.
-  const projectsRevealStart = bridgeEnd + 0.03;
-  const projectsRevealEnd = 1;
-  const projectsRevealDuration = 1.1;
-  let projectsRevealStartedAt = null;
   const horizonRevealStart = horizonScrollProgress * diveScrollEnd;
   const welcomeRevealStart = Math.max(0, horizonRevealStart - 0.08);
   const welcomeTextStart = welcomeRevealStart;
   const headerExitEnd = 0.12;
   const cueFadeStart = 0.02;
   const cueFadeEnd = 0.12;
+  const projectsRunway = () => window.innerHeight * 0.4;
+
+  landingLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      // The hero stays sticky, so #top can already sit at the viewport top while
+      // the document remains far below it. Explicitly return to document y = 0.
+      window.requestAnimationFrame(() => {
+        window.scrollTo({
+          top: 0,
+          behavior: motionPreference.matches ? "auto" : "smooth",
+        });
+      });
+    });
+  });
+
+  function getCoreProgressEnd() {
+    return clamp((scrollDistance - projectsRunway()) / scrollDistance, 0, 1);
+  }
+
+  function getSequenceProgress() {
+    return clamp(scrollProgress / Math.max(0.01, getCoreProgressEnd()));
+  }
+
+  function getProjectsRevealStops() {
+    const runwayStart = getCoreProgressEnd();
+    const runwayLength = 1 - runwayStart;
+    return {
+      titleStart: runwayStart + runwayLength * 0.4,
+      titleEnd: runwayStart + runwayLength * 0.6,
+      cardsStart: runwayStart + runwayLength * 0.82,
+      cardsEnd: 1,
+    };
+  }
 
   function updateProjectsEntryOffset() {
     if (!projectsSection || !horizonTrack) return;
-    const offset = landingBuffer() + (1 - projectsRevealEnd) * scrollDistance;
+    const offset = landingBuffer();
     pageRoot.style.setProperty("--projects-flow-overlap", `${offset.toFixed(2)}px`);
   }
 
@@ -792,7 +825,7 @@
   }
 
   function getRevealProgress() {
-    const storyProgress = clamp(scrollProgress / welcomeHoldStart);
+    const storyProgress = clamp(getSequenceProgress() / welcomeHoldStart);
     return {
       scene: smoothstep(welcomeRevealStart, Math.max(welcomeRevealStart + 0.01, horizonRevealStart), storyProgress),
       welcome: smoothstep(welcomeTextStart, 1, storyProgress),
@@ -800,7 +833,8 @@
   }
 
   function getBridgeProgress() {
-    return clamp((scrollProgress - bridgeStart) / (bridgeEnd - bridgeStart));
+    const sequenceProgress = getSequenceProgress();
+    return clamp((sequenceProgress - bridgeStart) / (bridgeEnd - bridgeStart));
   }
 
   function advanceBridgeProgress(now = elapsed) {
@@ -822,52 +856,63 @@
 
   function updateHeroPresentation(totalElapsed, sceneExitProgress, welcomeProgress) {
     const formationReveal = smoothstep(headerRevealStart, formationDuration, totalElapsed);
-    const headerExitProgress = smoothstep(0, headerExitEnd, scrollProgress);
-    const cueFadeProgress = smoothstep(cueFadeStart, cueFadeEnd, scrollProgress);
-    const headerOpacity = formationReveal * (1 - headerExitProgress);
+    const sequenceProgress = getSequenceProgress();
+    const headerExitProgress = smoothstep(0, headerExitEnd, sequenceProgress);
+    const cueFadeProgress = smoothstep(cueFadeStart, cueFadeEnd, sequenceProgress);
     const cueOpacity = formationReveal * (1 - cueFadeProgress);
     const bridgeProgress = bridgeRenderProgress;
     const bridgeActive = bridgeProgress > 0 && bridgeProgress < 1;
     const bridgeIn = smoothstep(0, 0.08, bridgeProgress);
     const projectsGridComplete = bridgeProgress >= 1 && bridgeGridBuildProgress >= 1;
-    if (!projectsGridComplete || scrollProgress < projectsRevealStart) {
-      projectsRevealStartedAt = null;
-    } else if (projectsRevealStartedAt === null && scrollProgress >= projectsRevealStart) {
-      projectsRevealStartedAt = totalElapsed;
-    }
-    const projectsRevealTimeProgress = projectsRevealStartedAt === null
-      ? 0
-      : smoothstep(0, 1, (totalElapsed - projectsRevealStartedAt) / projectsRevealDuration);
-    const projectsRevealProgress = projectsGridComplete ? projectsRevealTimeProgress : 0;
+    const projectStops = getProjectsRevealStops();
+    const projectsTitleProgress = projectsGridComplete
+      ? motionPreference.matches
+        ? Number(scrollProgress >= projectStops.titleStart)
+        : smoothstep(projectStops.titleStart, projectStops.titleEnd, scrollProgress)
+      : 0;
+    const projectsCardsProgress = projectsGridComplete
+      ? motionPreference.matches
+        ? Number(scrollProgress >= projectStops.cardsStart)
+        : smoothstep(projectStops.cardsStart, projectStops.cardsEnd, scrollProgress)
+      : 0;
+    const headerOpacity = formationReveal * Math.max(1 - headerExitProgress, projectsTitleProgress);
     const setOpacity = (node, value) => {
       if (!node) return;
       const opacity = clamp(value).toFixed(3);
       if (node.style.opacity !== opacity) node.style.opacity = opacity;
     };
+    const setTransform = (node, value) => {
+      if (node && node.style.transform !== value) node.style.transform = value;
+    };
     headerAsciiTargets.forEach((node) => window.PORTFOLIO_ASCII_EFFECTS?.setScrollProgress(node, formationReveal));
     if (siteHeader) {
+      siteHeader.classList.toggle("is-page-nav", projectsTitleProgress > 0);
       setOpacity(siteHeader, headerOpacity);
-      const headerOffset = motionPreference.matches ? 0 : -28 * headerExitProgress;
+      const headerOffset = motionPreference.matches ? 0 : -28 * headerExitProgress * (1 - projectsTitleProgress);
       const headerTransform = `translate3d(0, ${headerOffset.toFixed(2)}px, 0)`;
       if (siteHeader.style.transform !== headerTransform) {
         siteHeader.style.transform = headerTransform;
       }
+      siteHeader.style.pointerEvents = headerOpacity >= 0.02 ? "auto" : "none";
       const shouldBeInteractive = headerOpacity >= 0.98;
       if (siteHeader.inert === shouldBeInteractive) siteHeader.inert = !shouldBeInteractive;
     }
     if (horizonCue) {
       setOpacity(horizonCue, cueOpacity);
     }
-    const projectsVisibleWithoutMotion = motionPreference.matches && scrollProgress >= projectsRevealStart;
-    setOpacity(projectsSection, projectsVisibleWithoutMotion
-      ? 1
-      : projectsRevealProgress);
+    const projectsVisibleWithoutMotion = motionPreference.matches && scrollProgress >= projectStops.titleStart;
+    setOpacity(projectsSection, projectsTitleProgress > 0 || projectsVisibleWithoutMotion ? 1 : 0);
+    setOpacity(projectsHeading, projectsTitleProgress);
+    setOpacity(projectsList, projectsCardsProgress);
+    setTransform(projectsHeading, `translate3d(0, ${((1 - projectsTitleProgress) * 24).toFixed(2)}px, 0)`);
+    setTransform(projectsList, `translate3d(0, ${((1 - projectsCardsProgress) * 28).toFixed(2)}px, 0)`);
     if (projectsSection) {
-      projectsSection.inert = !projectsVisibleWithoutMotion && projectsRevealProgress < 0.98;
+      projectsSection.inert = !projectsVisibleWithoutMotion && projectsTitleProgress <= 0;
+      if (projectsList) projectsList.inert = !projectsVisibleWithoutMotion && projectsCardsProgress < 0.98;
       const previousTop = Number.parseFloat(projectsSection.style.top) || 0;
       const naturalTop = projectsSection.getBoundingClientRect().top + window.scrollY - previousTop;
-      const revealStartScroll = scrollOrigin + projectsRevealStart * scrollDistance;
-      const revealEndScroll = scrollOrigin + projectsRevealEnd * scrollDistance;
+      const revealStartScroll = scrollOrigin + projectStops.titleStart * scrollDistance;
+      const revealEndScroll = scrollOrigin + projectStops.cardsEnd * scrollDistance;
       const anchoredScroll = clamp(window.scrollY, revealStartScroll, revealEndScroll);
       const nextTop = `${(anchoredScroll - naturalTop).toFixed(2)}px`;
       if (projectsSection.style.top !== nextTop) projectsSection.style.top = nextTop;
@@ -879,6 +924,9 @@
     if (hero) hero.style.pointerEvents = sceneExitProgress >= 0.98 ? "none" : "";
     if (hero && hero.classList.contains("is-bridge-active") !== bridgeActive) {
       hero.classList.toggle("is-bridge-active", bridgeActive);
+    }
+    if (hero && hero.classList.contains("is-projects-handoff") !== (projectsTitleProgress > 0)) {
+      hero.classList.toggle("is-projects-handoff", projectsTitleProgress > 0);
     }
     const hideCanvasFromAssistiveTech = bridgeProgress > 0;
     const canvasIsHidden = canvas.getAttribute("aria-hidden") === "true";
@@ -901,7 +949,7 @@
     const detailProgress = motionPreference.matches ? 1 : smoothstep(0.74, 0.98, welcomeProgress);
     setOpacity(welcomeDetails, detailProgress);
     const bridgeFade = smoothstep(0.92, 0.985, bridgeProgress);
-    const bridgeHandoffFade = bridgeFade * (0.7 + 0.3 * projectsRevealProgress);
+    const bridgeHandoffFade = bridgeFade * (0.7 + 0.3 * projectsTitleProgress);
     const bridgeCanvasOpacity = bridgeProgress > 0
       ? bridgeIn * (1 - bridgeHandoffFade)
       : 1 - sceneExitProgress;
@@ -940,7 +988,7 @@
       return;
     }
 
-    const storyProgress = clamp(scrollProgress / welcomeHoldStart);
+    const storyProgress = clamp(getSequenceProgress() / welcomeHoldStart);
     const diveProgress = motionPreference.matches ? 0 : clamp(storyProgress / diveScrollEnd);
     const radius = sampleProfile(diveProgress * profile.duration);
     const depth = radiusToProgress(radius);
@@ -1331,9 +1379,6 @@
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
     const bridgeProgress = bridgeRenderProgress;
     const bridgeActive = bridgeAnimating || (bridgeProgress > 0 && bridgeProgress <= 1);
-    const projectsRevealAnimating = !motionPreference.matches
-      && projectsRevealStartedAt !== null
-      && elapsed - projectsRevealStartedAt < projectsRevealDuration;
     const sceneVisible = elapsed < formationDuration || reveal.scene < 1 || bridgeActive;
     if (sceneVisible && !sceneWasVisible) lastFrameAt = 0;
     sceneWasVisible = sceneVisible;
@@ -1346,7 +1391,6 @@
     }
     if (!sceneVisible) pendingScrollRender = false;
     if ((!paused && sceneVisible && (!bridgeActive || bridgeAnimating || pendingScrollRender))
-      || projectsRevealAnimating
       || pendingScrollRender) {
       scheduleFrame();
     }

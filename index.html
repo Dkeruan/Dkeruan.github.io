@@ -23,7 +23,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=15" />
+    <link rel="stylesheet" href="styles.css?v=18" />
     <script>
       if (!location.hash || location.hash === "#top") {
         if (window.history) window.history.scrollRestoration = "manual";
@@ -38,7 +38,7 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=97" defer></script>
+    <script src="main.js?v=101" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=3" defer></script>
@@ -47,6 +47,21 @@
     <a class="skip-link" href="#projects">Skip to projects</a>
 
     <main>
+      <header class="site-header">
+        <a class="wordmark" href="#top">
+          <span class="wordmark-name" data-site-name>Daniel Ruan</span>
+          <span class="wordmark-detail">PERSONAL PORTFOLIO</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#projects">Projects</a>
+          <a href="#apps">Apps</a>
+          <a href="#skills">Skills</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </header>
+
       <div class="horizon-track" data-horizon-track>
         <section class="hero" id="top" aria-label="Animated ASCII black hole">
           <canvas
@@ -55,21 +70,6 @@
             role="img"
               aria-label="An ASCII star and its orbiting planets collapse into a black hole; light bends around a dark shadow while you scroll toward the horizon."
           ></canvas>
-          <header class="site-header">
-            <a class="wordmark" href="#top">
-              <span class="wordmark-name" data-site-name>Daniel Ruan</span>
-              <span class="wordmark-detail">PERSONAL PORTFOLIO</span>
-            </a>
-
-            <nav class="site-nav" aria-label="Main navigation">
-              <a href="#projects">Projects</a>
-              <a href="#apps">Apps</a>
-              <a href="#skills">Skills</a>
-              <a href="#about">About</a>
-              <a href="#contact">Contact</a>
-            </nav>
-
-          </header>
           <p class="horizon-cue">SCROLL TO CROSS THE HORIZON</p>
         </section>
 

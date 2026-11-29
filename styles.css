@@ -121,7 +121,7 @@ a:focus-visible {
   position: relative;
   height: 460vh;
   height: 460svh;
-  height: calc(460svh + 80svh + var(--horizon-stage-extra, 0px));
+  height: calc(460svh + 120svh + var(--horizon-stage-extra, 0px));
   margin-bottom: -100vh;
   margin-bottom: -100svh;
   background: var(--black);
@@ -143,6 +143,10 @@ a:focus-visible {
 }
 
 .hero.is-bridge-active {
+  z-index: 4;
+}
+
+.hero.is-projects-handoff {
   z-index: 4;
 }
 
@@ -170,8 +174,8 @@ a:focus-visible {
 }
 
 .site-header {
-  position: absolute;
-  z-index: 2;
+  position: fixed;
+  z-index: 5;
   top: 0;
   right: 0;
   left: 0;
@@ -181,6 +185,12 @@ a:focus-visible {
   gap: clamp(1rem, 2.8vw, 3rem);
   padding: clamp(1.25rem, 3vw, 2.5rem) var(--page-inset);
   color: var(--white);
+}
+
+.site-header.is-page-nav {
+  border-bottom: 1px solid rgba(245, 245, 242, 0.14);
+  padding-block: 0.75rem;
+  background: var(--black);
 }
 
 .horizon-cue {
@@ -198,7 +208,7 @@ a:focus-visible {
   pointer-events: none;
 }
 
-.hero.is-scroll-sequence .site-header,
+.has-horizon-sequence .site-header,
 .hero.is-scroll-sequence .horizon-cue {
   opacity: 0;
 }
