@@ -45,8 +45,12 @@
   });
   const welcomeMaskCanvas = document.createElement("canvas");
   const welcomeMaskContext = welcomeMaskCanvas.getContext("2d", { willReadFrequently: true });
+  const portraitProbeCanvas = document.createElement("canvas");
+  const portraitProbeContext = portraitProbeCanvas.getContext("2d", { willReadFrequently: true });
   const bridgeWelcomeCanvas = document.createElement("canvas");
   const bridgeWelcomeContext = bridgeWelcomeCanvas.getContext("2d");
+  const bridgeGlyphAtlas = document.createElement("canvas");
+  const bridgeGlyphAtlasContext = bridgeGlyphAtlas.getContext("2d");
 
   if (!context || !sceneContext) {
     canvas.hidden = true;
@@ -86,8 +90,9 @@
   let brightnessGlyphs = [];
   let glyphCache = new Uint8Array(CACHE_SIZE);
   let bridgeWelcomeReady = false;
+  let bridgeWelcomeCells = [];
+  let bridgeGlyphRects = [];
   let bridgeGridBuildProgress = 0;
-  let bridgeGridBuildStartedAt = null;
   let bridgeRenderProgress = 0;
   let bridgeInitialized = false;
   let layout = null;
@@ -267,11 +272,9 @@
   // is reserved for a pause after the bridge finishes.
   const bridgeStart = welcomeHoldStart + 0.03;
   const bridgeEnd = 0.96;
-  const bridgeSnapshotPullStart = 0.02;
-  const bridgeIntakeEnd = 0.34;
-  const bridgeSnapshotFadeStart = 0.22;
-  const bridgeSnapshotFadeEnd = 0.42;
-  const bridgeGridBuildDuration = 1.55;
+  const bridgeSnapshotFadeStart = 0.64;
+  const bridgeSnapshotFadeEnd = 0.98;
+  const bridgeGridFlowDuration = 1.55;
   const horizonRevealStart = horizonScrollProgress * diveScrollEnd;
   const welcomeRevealStart = Math.max(0, horizonRevealStart - 0.08);
   const welcomeTextStart = welcomeRevealStart;
@@ -832,21 +835,16 @@
     return clamp((sequenceProgress - bridgeStart) / (bridgeEnd - bridgeStart));
   }
 
-  function advanceBridgeProgress(now = elapsed) {
+  function advanceBridgeProgress() {
     bridgeRenderProgress = getBridgeProgress();
     if (motionPreference.matches) {
       bridgeGridBuildProgress = 1;
-      bridgeGridBuildStartedAt = null;
       return false;
     }
-    if (bridgeRenderProgress <= 0) {
-      bridgeGridBuildProgress = 0;
-      bridgeGridBuildStartedAt = null;
-      return false;
-    }
-    if (bridgeGridBuildStartedAt === null) bridgeGridBuildStartedAt = now;
-    bridgeGridBuildProgress = clamp((now - bridgeGridBuildStartedAt) / bridgeGridBuildDuration);
-    return bridgeRenderProgress < 1 || bridgeGridBuildProgress < 1;
+    bridgeGridBuildProgress = smoothstep(0.16, 0.84, bridgeRenderProgress);
+    // Bridge structure is entirely scroll-driven. Once this frame is painted,
+    // there is no reason to keep rendering identical frames while scrolling rests.
+    return false;
   }
 
   function updateHeroPresentation(totalElapsed, sceneExitProgress, welcomeProgress) {
@@ -857,7 +855,7 @@
     const cueOpacity = formationReveal * (1 - cueFadeProgress);
     const bridgeProgress = bridgeRenderProgress;
     const bridgeActive = bridgeProgress > 0 && bridgeProgress < 1;
-    const bridgeIn = smoothstep(0, 0.08, bridgeProgress);
+    const bridgeIn = smoothstep(0, 0.16, bridgeProgress);
     const projectsGridComplete = bridgeProgress >= 1 && bridgeGridBuildProgress >= 1;
     const projectStops = getProjectsRevealStops();
     const projectsTitleProgress = projectsGridComplete
@@ -1078,7 +1076,27 @@
 
     const portraitFrame = welcomeSection.querySelector(".welcome-portrait-frame");
     const portraitBounds = welcomePortrait?.getBoundingClientRect();
-    if (welcomePortrait?.complete && welcomePortrait.naturalWidth && portraitBounds) {
+    let portraitIsReadable = false;
+    if (
+      welcomePortrait?.complete &&
+      welcomePortrait.naturalWidth &&
+      portraitBounds &&
+      portraitProbeContext
+    ) {
+      portraitProbeCanvas.width = 1;
+      portraitProbeCanvas.height = 1;
+      try {
+        portraitProbeContext.drawImage(welcomePortrait, 0, 0, 1, 1);
+        portraitProbeContext.getImageData(0, 0, 1, 1);
+        portraitIsReadable = true;
+      } catch (error) {
+        console.info(
+          "The portrait cannot be sampled from this local file URL. Open the portfolio over localhost to include it in the ASCII transition.",
+          error
+        );
+      }
+    }
+    if (portraitIsReadable) {
       const x = portraitBounds.left - origin.left;
       const y = portraitBounds.top - origin.top;
       welcomeMaskContext.save();
@@ -1129,7 +1147,30 @@
       welcomeMaskContext.restore();
     });
 
-    const source = welcomeMaskContext.getImageData(0, 0, welcomeMaskCanvas.width, welcomeMaskCanvas.height);
+    let source;
+    try {
+      source = welcomeMaskContext.getImageData(0, 0, welcomeMaskCanvas.width, welcomeMaskCanvas.height);
+    } catch (error) {
+      bridgeWelcomeReady = false;
+      console.error("Could not sample the welcome page for its ASCII transition.", error);
+      return;
+    }
+    const titleRegion = titleBounds
+      ? {
+          left: titleBounds.left - origin.left,
+          top: titleBounds.top - origin.top,
+          right: titleBounds.right - origin.left,
+          bottom: titleBounds.bottom - origin.top,
+        }
+      : null;
+    const portraitRegion = portraitBounds
+      ? {
+          left: portraitBounds.left - origin.left,
+          top: portraitBounds.top - origin.top,
+          right: portraitBounds.right - origin.left,
+          bottom: portraitBounds.bottom - origin.top,
+        }
+      : null;
     const cells = [];
     for (let row = 0; row < rows; row += 1) {
       const y = row * cellHeight;
@@ -1154,8 +1195,19 @@
         cells.push({
           x: cellX,
           y: cellY,
-          character: glyphProfiles[glyphIndex].character,
+          glyphIndex,
           brightness: Math.min(0.98, 0.52 + brightness * 0.72),
+          isTitle: Boolean(
+            titleRegion &&
+            cellX >= titleRegion.left && cellX <= titleRegion.right &&
+            cellY >= titleRegion.top && cellY <= titleRegion.bottom
+          ),
+          isPortrait: Boolean(
+            portraitRegion &&
+            cellX >= portraitRegion.left && cellX <= portraitRegion.right &&
+            cellY >= portraitRegion.top && cellY <= portraitRegion.bottom
+          ),
+          seed: hash(row * columns + column + 1),
         });
       }
     }
@@ -1164,21 +1216,75 @@
 
   function buildBridgeWelcomeSnapshot(cells) {
     bridgeWelcomeReady = false;
-    if (!bridgeWelcomeContext || !layout || !cells.length) return;
+    bridgeWelcomeCells = [];
+    if (!bridgeWelcomeContext || !bridgeGlyphAtlasContext || !layout || !cells.length) return;
 
     const { width, height, dpr, cellWidth, fontSize } = layout;
+    const viewport = getBridgeGridViewport(width, height);
+    const maxRadius = Math.max(1, Math.hypot(width, height) * 0.5);
+    const atlasScale = 3;
+    const atlasColumns = 8;
+    const atlasRows = Math.ceil(glyphProfiles.length / atlasColumns);
+    const glyphCellWidth = cellWidth * 1.3;
+    bridgeGlyphAtlas.width = Math.ceil(glyphCellWidth * atlasColumns * atlasScale);
+    bridgeGlyphAtlas.height = Math.ceil(layout.cellHeight * atlasRows * atlasScale);
+    bridgeGlyphAtlasContext.setTransform(atlasScale, 0, 0, atlasScale, 0, 0);
+    bridgeGlyphAtlasContext.clearRect(
+      0,
+      0,
+      bridgeGlyphAtlas.width / atlasScale,
+      bridgeGlyphAtlas.height / atlasScale
+    );
+    bridgeGlyphAtlasContext.font = `400 ${Math.max(14, fontSize * 1.1)}px "IBM Plex Mono", monospace`;
+    bridgeGlyphAtlasContext.textAlign = "center";
+    bridgeGlyphAtlasContext.textBaseline = "middle";
+    bridgeGlyphAtlasContext.fillStyle = "#fff";
+    bridgeGlyphRects = glyphProfiles.map((glyph, index) => {
+      const column = index % atlasColumns;
+      const row = Math.floor(index / atlasColumns);
+      const x = column * glyphCellWidth * atlasScale;
+      const y = row * layout.cellHeight * atlasScale;
+      bridgeGlyphAtlasContext.fillText(
+        glyph.character,
+        (column + 0.5) * glyphCellWidth,
+        (row + 0.5) * layout.cellHeight,
+        glyphCellWidth
+      );
+      return { x, y, width: glyphCellWidth * atlasScale, height: layout.cellHeight * atlasScale };
+    });
     bridgeWelcomeCanvas.width = Math.ceil(width * dpr);
     bridgeWelcomeCanvas.height = Math.ceil(height * dpr);
     bridgeWelcomeContext.setTransform(dpr, 0, 0, dpr, 0, 0);
     bridgeWelcomeContext.clearRect(0, 0, width, height);
-    bridgeWelcomeContext.font = `400 ${Math.max(14, fontSize * 1.1)}px "IBM Plex Mono", monospace`;
-    bridgeWelcomeContext.textAlign = "center";
-    bridgeWelcomeContext.textBaseline = "middle";
-    bridgeWelcomeContext.fillStyle = "#fff";
 
-    cells.forEach((cell) => {
+    bridgeWelcomeCells = cells.map((cell, index) => {
+      const dx = cell.x - viewport.throatX;
+      const dy = cell.y - viewport.throatY;
+      const radius = Math.hypot(dx, dy);
+      return {
+        ...cell,
+        radius,
+        angle: Math.atan2(dy, dx),
+        radialFraction: clamp(radius / maxRadius),
+        phase: cell.seed * Math.PI * 2,
+        order: hash(index + cell.x * 0.13 + cell.y * 0.31),
+      };
+    });
+
+    bridgeWelcomeCells.forEach((cell) => {
       bridgeWelcomeContext.globalAlpha = cell.brightness;
-      bridgeWelcomeContext.fillText(cell.character, cell.x, cell.y, cellWidth * 1.3);
+      const glyph = bridgeGlyphRects[cell.glyphIndex];
+      bridgeWelcomeContext.drawImage(
+        bridgeGlyphAtlas,
+        glyph.x,
+        glyph.y,
+        glyph.width,
+        glyph.height,
+        cell.x - glyphCellWidth / 2,
+        cell.y - layout.cellHeight / 2,
+        glyphCellWidth,
+        layout.cellHeight
+      );
     });
     bridgeWelcomeContext.globalAlpha = 1;
     bridgeWelcomeReady = true;
@@ -1301,26 +1407,76 @@
 
   function drawBridgeWelcomeSnapshot(ctx, progress, throat) {
     if (!bridgeWelcomeReady || !layout || progress < 0 || progress > 1) return;
-    const plungeProgress = motionPreference.matches
-      ? 0
-      : Math.pow(clamp(progress), bridgeDiveCameraSpec.acceleration);
-    const alpha = motionPreference.matches
-      ? 1
-      : 1 - smoothstep(bridgeSnapshotFadeStart, bridgeSnapshotFadeEnd, plungeProgress);
-    if (alpha <= 0.001) return;
-
     const { width, height, dpr } = layout;
-    const pull = motionPreference.matches
-      ? 0
-      : smoothstep(bridgeSnapshotPullStart, bridgeIntakeEnd, plungeProgress);
-    const scale = mix(1, 0.22, pull);
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.translate(throat.x, throat.y);
-    ctx.scale(scale, scale);
-    ctx.translate(-throat.x, -throat.y);
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(bridgeWelcomeCanvas, 0, 0, width, height);
+    if (motionPreference.matches) {
+      ctx.drawImage(bridgeWelcomeCanvas, 0, 0, width, height);
+      ctx.restore();
+      return;
+    }
+
+    const amount = clamp(progress);
+    const glitch = smoothstep(0.015, 0.2, amount);
+    const warp = smoothstep(0.07, 0.34, amount);
+    const coreRadius = Math.max(10, layout.cellWidth * 1.15);
+
+    for (const cell of bridgeWelcomeCells) {
+      const hold = cell.isTitle ? 0.12 : cell.isPortrait ? -0.015 : 0.035 * cell.order;
+      const orbit = smoothstep(0.12 + hold, 0.76 + hold, amount);
+      const intakeStart = 0.22 + cell.radialFraction * 0.18 + hold;
+      const intake = smoothstep(intakeStart, 0.9 + cell.radialFraction * 0.08 + hold, amount);
+      const localFade = smoothstep(
+        bridgeSnapshotFadeStart + (cell.isTitle ? 0.1 : 0),
+        Math.min(1, bridgeSnapshotFadeEnd + (cell.isTitle ? 0.02 : 0)),
+        amount
+      );
+
+      const rowWave = Math.sin((cell.y / height * 5.5 + amount * 4 + cell.phase) * Math.PI * 2);
+      const cellWave = Math.sin(amount * 29 + cell.phase * 1.7);
+      const offsetX = glitch * rowWave * layout.cellWidth * 0.22
+        + warp * cellWave * layout.cellWidth * 0.1;
+      const offsetY = warp * Math.cos(amount * 19 + cell.phase) * layout.cellHeight * 0.16;
+
+      // AIDIY's gravity field bends nearby content into faster orbits and applies
+      // radial tidal stretch with perpendicular compression. These are closed-form
+      // transforms from the captured cell position, so scrolling can reverse cleanly.
+      const inwardScale = mix(1, 0.035, intake);
+      const strain = orbit * (0.04 + 0.34 * (1 - cell.radialFraction));
+      const radialDistance = cell.radius * inwardScale * (1 + strain);
+      const tangentDistance = cell.radius * inwardScale * (1 - strain * 0.55);
+      const spin = orbit * (0.45 + 2.7 * (1 - cell.radialFraction) + intake * 0.8);
+      const baseX = Math.cos(cell.angle) * radialDistance;
+      const baseY = Math.sin(cell.angle) * tangentDistance;
+      const cosSpin = Math.cos(spin);
+      const sinSpin = Math.sin(spin);
+      const currentX = throat.x + baseX * cosSpin - baseY * sinSpin + offsetX;
+      const currentY = throat.y + baseX * sinSpin + baseY * cosSpin + offsetY;
+      const currentRadius = Math.hypot(currentX - throat.x, currentY - throat.y);
+      const horizonFade = mix(
+        1,
+        smoothstep(coreRadius, coreRadius * 3.8, currentRadius),
+        smoothstep(0.35, 0.95, intake)
+      );
+      const flicker = 1 - glitch * 0.12 * Math.abs(Math.sin(amount * 31 + cell.phase * 2.1));
+      const opacity = cell.brightness * (1 - localFade) * horizonFade * flicker;
+      if (opacity <= 0.015) continue;
+
+      ctx.globalAlpha = Math.min(0.98, opacity);
+      const glyph = bridgeGlyphRects[cell.glyphIndex];
+      ctx.drawImage(
+        bridgeGlyphAtlas,
+        glyph.x,
+        glyph.y,
+        glyph.width,
+        glyph.height,
+        currentX - layout.cellWidth * 0.65,
+        currentY - layout.cellHeight / 2,
+        layout.cellWidth * 1.3,
+        layout.cellHeight
+      );
+    }
+    ctx.globalAlpha = 1;
     ctx.restore();
   }
 
@@ -1334,9 +1490,7 @@
     sceneContext.setTransform(sourceScale, 0, 0, sourceScale, 0, 0);
     sceneContext.fillStyle = "#000";
     sceneContext.fillRect(0, 0, width, height);
-    const flowTime = !motionPreference.matches && bridgeGridBuildStartedAt !== null
-      ? Math.max(0, elapsed - bridgeGridBuildStartedAt - bridgeGridBuildDuration)
-      : 0;
+    const flowTime = motionPreference.matches ? 0 : progress * bridgeGridFlowDuration * 2.2;
     sceneContext.save();
     sceneContext.translate(viewport.x, viewport.y);
     sceneContext.scale(viewport.scale, viewport.scale);
@@ -1434,7 +1588,12 @@
     }
     const reveal = getRevealProgress();
     updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
-    buildWelcomeMask();
+    try {
+      buildWelcomeMask();
+    } catch (error) {
+      bridgeWelcomeReady = false;
+      console.error("Could not build the welcome ASCII mask; continuing with the hero scene.", error);
+    }
     const bridgeTargetProgress = getBridgeProgress();
     const bridgeActive = (
       Math.abs(bridgeTargetProgress - bridgeRenderProgress) >= 0.001 ||
