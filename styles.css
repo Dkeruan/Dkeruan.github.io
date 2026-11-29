@@ -46,10 +46,6 @@
   box-sizing: border-box;
 }
 
-html.is-forming {
-  overflow: hidden;
-}
-
 body {
   min-width: 320px;
   margin: 0;
@@ -606,6 +602,10 @@ a:focus-visible {
   width: min(100%, 28rem);
   max-width: 28rem;
   justify-self: center;
+}
+
+.projects-section .project-row.project-featured {
+  padding-block: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .project-featured {
@@ -1411,5 +1411,29 @@ a:focus-visible {
 
   .project-slide {
     transition: none;
+  }
+}
+
+@media (max-width: 810px) {
+  .projects-section .project-row.project-has-gallery,
+  .projects-section .project-row.project-alternate.project-has-gallery {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+  }
+
+  .projects-section .project-row.project-has-gallery .project-kind,
+  .projects-section .project-row.project-has-gallery .project-copy,
+  .projects-section .project-row.project-has-gallery .project-gallery,
+  .projects-section .project-row.project-alternate.project-has-gallery .project-kind,
+  .projects-section .project-row.project-alternate.project-has-gallery .project-copy,
+  .projects-section .project-row.project-alternate.project-has-gallery .project-gallery {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .projects-section .project-row.project-has-gallery .project-gallery {
+    width: min(100%, 34rem);
+    justify-self: center;
+    margin-top: 0.45rem;
   }
 }

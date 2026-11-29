@@ -23,22 +23,26 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=18" />
+    <link rel="stylesheet" href="styles.css?v=19" />
     <script>
+      if (window.history) window.history.scrollRestoration = "manual";
       if (!location.hash || location.hash === "#top") {
-        if (window.history) window.history.scrollRestoration = "manual";
-        window.addEventListener("pageshow", () => {
+        const resetEntryScroll = () => {
           const root = document.documentElement;
           const previousBehavior = root.style.scrollBehavior;
           root.style.scrollBehavior = "auto";
           window.scrollTo(0, 0);
-          root.style.scrollBehavior = previousBehavior;
-        }, { once: true });
+          requestAnimationFrame(() => {
+            window.scrollTo(0, 0);
+            root.style.scrollBehavior = previousBehavior;
+          });
+        };
+        window.addEventListener("pageshow", resetEntryScroll, { once: true });
       }
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=101" defer></script>
+    <script src="main.js?v=102" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=3" defer></script>

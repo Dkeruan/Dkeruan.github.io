@@ -116,8 +116,6 @@
 
   hero.classList.add("is-scroll-sequence");
   if (siteHeader) siteHeader.inert = true;
-  if (elapsed < formationDuration) pageRoot.classList.add("is-forming");
-
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const smoothstep = (low, high, value) => {
     const amount = clamp((value - low) / (high - low));
@@ -325,9 +323,6 @@
 
   document.documentElement.classList.add("has-horizon-sequence");
   if (welcomeSection) welcomeSection.inert = true;
-  document.querySelector(".skip-link")?.addEventListener("click", () => {
-    pageRoot.classList.remove("is-forming");
-  });
 
   function sampleProfile(time) {
     const keys = profile.keys;
@@ -1371,8 +1366,9 @@
     if (!onScreen || document.hidden) return;
     const scrollChanged = scrollDirty;
     if (scrollChanged) pendingScrollRender = true;
+    const wasForming = elapsed < formationDuration;
     if (!paused) updateElapsed(timestamp);
-    if (elapsed >= formationDuration) pageRoot.classList.remove("is-forming");
+    if (wasForming && elapsed >= formationDuration) scrollDirty = true;
     updateScrollProgress();
     const bridgeAnimating = advanceBridgeProgress();
     const reveal = getRevealProgress();
@@ -1457,7 +1453,6 @@
     if (event.matches) {
       updateElapsed();
       elapsed = Math.max(elapsed, formationDuration);
-      pageRoot.classList.remove("is-forming");
       stopFrame();
       paused = true;
       bridgeRenderProgress = getBridgeProgress();
@@ -1474,7 +1469,6 @@
       sceneWasVisible = sceneVisible;
     } else {
       startAt = performance.now() - elapsed * 1000;
-      if (elapsed < formationDuration) pageRoot.classList.add("is-forming");
       paused = false;
       lastFrameAt = 0;
       scheduleFrame();
