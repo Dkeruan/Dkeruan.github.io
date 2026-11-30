@@ -1016,50 +1016,6 @@
     scrollRangeCalibrated = true;
   }
 
-  function placeSectionNavigationEntry() {
-    if (!sectionNavigationEntry || !horizonTrack) return;
-    const sectionId = document.documentElement.dataset.sectionNavigationTarget
-      || window.location.hash.slice(1);
-    const target = document.getElementById(sectionId);
-    if (!target) return;
-
-    if (window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-    const previousBehavior = pageRoot.style.scrollBehavior;
-    pageRoot.style.scrollBehavior = "auto";
-    const maxScroll = Math.max(
-      0,
-      Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) - window.innerHeight
-    );
-    const sequenceEnd = clamp(scrollOrigin + scrollDistance, 0, maxScroll);
-    const updatePresentation = () => {
-      scrollDirty = true;
-      updateScrollProgress();
-      advanceBridgeProgress();
-      const reveal = getRevealProgress();
-      updateHeroPresentation(elapsed, reveal.scene, reveal.welcome);
-    };
-
-    // Resolve the cinematic handoff before measuring sections that follow Projects.
-    window.scrollTo({ top: sequenceEnd, behavior: "auto" });
-    updatePresentation();
-
-    const headerHeight = siteHeader?.getBoundingClientRect().height ?? 0;
-    const targetTop = ["apps", "blog", "skills", "about", "contact"].includes(sectionId)
-      ? target.offsetTop
-      : target.getBoundingClientRect().top + window.scrollY;
-    const destination = sectionId === "projects"
-      ? sequenceEnd
-      : clamp(Math.max(sequenceEnd, targetTop - headerHeight - 12), sequenceEnd, maxScroll);
-    window.scrollTo({ top: destination, behavior: "auto" });
-    updatePresentation();
-
-    pageRoot.style.scrollBehavior = previousBehavior;
-    pendingScrollRender = true;
-    scheduleFrame();
-  }
-
   function renderScene(totalElapsed) {
     if (!layout || !glyphProfiles.length) return;
     const bridgeProgress = bridgeRenderProgress;
@@ -1797,7 +1753,6 @@
     initialized = true;
     startAt = performance.now() - elapsed * 1000;
     resize();
-    placeSectionNavigationEntry();
     if (!paused) scheduleFrame();
   });
 })();

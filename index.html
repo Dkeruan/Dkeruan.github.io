@@ -16,7 +16,7 @@
       const isExplicitSectionEntry = sectionTargets.has(requestedSection)
         && (!window.location.hash || window.location.hash === `#${requestedSection}`);
       const isDirectSectionEntry = isExplicitSectionEntry || (isSectionHash && !isHistoryRestore);
-      const useStaticSectionEntry = isDirectSectionEntry && !isExplicitSectionEntry;
+      const useStaticSectionEntry = isDirectSectionEntry;
       const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
         && (!window.location.hash || window.location.hash === "#top");
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
@@ -61,7 +61,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=32" />
+    <link rel="stylesheet" href="styles.css?v=33" />
     <script>
       let entryInputStarted = false;
       let entryTouchY = null;
@@ -124,7 +124,8 @@
           window.location.assign(`${window.location.pathname}?landing=1#top`);
         }, true);
         const placeSectionEntry = () => {
-          const sectionId = window.location.hash.slice(1);
+          const sectionId = document.documentElement.dataset.sectionNavigationTarget
+            || window.location.hash.slice(1);
           const target = document.getElementById(sectionId);
           if (!target) return;
           const root = document.documentElement;
@@ -141,19 +142,17 @@
         const scheduleSectionEntry = () => {
           requestAnimationFrame(() => requestAnimationFrame(placeSectionEntry));
         };
-        if (!isExplicitSectionEntry) {
-          window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
-          document.fonts?.ready.then(scheduleSectionEntry);
-        }
+        window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
+        document.fonts?.ready.then(scheduleSectionEntry);
       }
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=112" defer></script>
+    <script src="main.js?v=113" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
-    <script src="assets/motion/about-wormhole.js?v=9" defer></script>
+    <script src="assets/motion/about-wormhole.js?v=10" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#projects">Skip to projects</a>

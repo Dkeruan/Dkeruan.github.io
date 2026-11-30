@@ -9,6 +9,7 @@
     !stage ||
     !canvas ||
     !about ||
+    document.documentElement.classList.contains("is-section-entry") ||
     document.documentElement.classList.contains("is-about-navigation") ||
     reducedMotion.matches
   ) return;

@@ -303,6 +303,10 @@ html.is-section-entry .horizon-track {
   overflow: hidden;
 }
 
+html.is-section-entry .about-wormhole-track {
+  display: none;
+}
+
 html.is-section-entry .hero,
 html.is-section-entry .welcome-section {
   display: none;
