@@ -115,37 +115,6 @@
           const previousBehavior = root.style.scrollBehavior;
           root.style.scrollBehavior = "auto";
           const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
-
-          if (document.documentElement.classList.contains("is-section-navigation")) {
-            const horizonTrack = document.querySelector("[data-horizon-track]");
-            if (horizonTrack) {
-              // Finish the sticky hero timeline first so downstream section positions are stable.
-              const trackTop = horizonTrack.getBoundingClientRect().top + window.scrollY;
-              const sequenceDistance = Math.max(
-                1,
-                horizonTrack.getBoundingClientRect().height - window.innerHeight - window.innerHeight * 0.8
-              );
-              const sequenceEnd = trackTop + sequenceDistance;
-              window.scrollTo({ top: sequenceEnd, behavior: "auto" });
-
-              requestAnimationFrame(() => requestAnimationFrame(() => {
-                const currentTarget = document.getElementById(sectionId);
-                if (currentTarget) {
-                  const targetTop = currentTarget.getBoundingClientRect().top + window.scrollY;
-                  const destination = sectionId === "projects"
-                    ? sequenceEnd
-                    : Math.max(sequenceEnd, targetTop - headerHeight - 12);
-                  window.scrollTo({ top: destination, behavior: "auto" });
-                }
-                requestAnimationFrame(() => {
-                  root.style.scrollBehavior = previousBehavior;
-                  if (window.history) window.history.scrollRestoration = "auto";
-                });
-              }));
-              return;
-            }
-          }
-
           const targetTop = target.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: Math.max(0, targetTop - headerHeight - 12), behavior: "auto" });
           requestAnimationFrame(() => {
@@ -156,13 +125,15 @@
         const scheduleSectionEntry = () => {
           requestAnimationFrame(() => requestAnimationFrame(placeSectionEntry));
         };
-        window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
-        document.fonts?.ready.then(scheduleSectionEntry);
+        if (!isExplicitSectionEntry) {
+          window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
+          document.fonts?.ready.then(scheduleSectionEntry);
+        }
       }
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=107" defer></script>
+    <script src="main.js?v=108" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
