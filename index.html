@@ -136,7 +136,6 @@
           window.scrollTo({ top: Math.max(0, targetTop - headerHeight - 12), behavior: "auto" });
           requestAnimationFrame(() => {
             root.style.scrollBehavior = previousBehavior;
-            if (window.history) window.history.scrollRestoration = "auto";
           });
         };
         const scheduleSectionEntry = () => {
