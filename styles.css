@@ -591,6 +591,20 @@ a:focus-visible {
   background: #101010;
 }
 
+.blog-entry-preview--motion a {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  aspect-ratio: auto;
+  border: 0;
+  background: none;
+}
+
+.blog-entry-preview--motion a:focus-visible {
+  outline-color: var(--white);
+  outline-offset: -4px;
+}
+
 .blog-entry-preview img {
   display: block;
   width: 100%;
@@ -598,6 +612,27 @@ a:focus-visible {
   object-fit: cover;
   object-position: 42% center;
   transition: transform 240ms ease-out;
+}
+
+.blog-entry-preview--motion iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  width: 200%;
+  height: 200%;
+  border: 0;
+  transform: scale(0.5);
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.blog-entry-preview--motion {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--rule-dark);
+  background: #081216 url("assets/images/fringe-atlas-mark.svg") center / 3.5rem no-repeat;
 }
 
 .blog-entry-preview a:hover img {
