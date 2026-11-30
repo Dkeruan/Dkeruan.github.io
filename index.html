@@ -5,9 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050505" />
     <script>
-      document.documentElement.classList.add("has-horizon-sequence");
-      if (window.history) window.history.scrollRestoration = "manual";
-      window.scrollTo(0, 0);
+      const navigationEntry = performance.getEntriesByType?.("navigation")?.[0];
+      const isHistoryRestore = navigationEntry?.type === "back_forward";
+      const isSectionHash = /^#(?:projects|apps|blog|skills|about|contact|flight-tracker|auxetic-materials|headline-sentiment|doromo|repp)$/.test(window.location.hash);
+      const isDirectSectionEntry = isSectionHash && !isHistoryRestore;
+      const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
+        && (!window.location.hash || window.location.hash === "#top");
+      document.documentElement.dataset.historyRestore = String(isHistoryRestore);
+      document.documentElement.classList.toggle("is-section-entry", isDirectSectionEntry);
+      if (!isDirectSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
+      if (window.history) window.history.scrollRestoration = "auto";
     </script>
     <meta
       name="description"
@@ -28,7 +35,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=27" />
+    <link rel="stylesheet" href="styles.css?v=30" />
     <script>
       let entryInputStarted = false;
       let entryTouchY = null;
@@ -50,8 +57,8 @@
           noteEntryInput();
         }
       };
-      const resetEntryScroll = () => {
-        if (entryInputStarted) return;
+      const resetFreshLandingScroll = () => {
+        if (!isFreshLandingEntry || entryInputStarted) return;
         const root = document.documentElement;
         const previousBehavior = root.style.scrollBehavior;
         root.style.scrollBehavior = "auto";
@@ -65,27 +72,48 @@
           root.style.scrollBehavior = previousBehavior;
         });
       };
-      const resetAfterPageShow = () => {
-        entryInputStarted = false;
-        entryTouchY = null;
-        resetEntryScroll();
-        window.setTimeout(resetEntryScroll, 120);
-      };
-      window.addEventListener("pageshow", resetAfterPageShow);
-      window.addEventListener("load", resetEntryScroll, { once: true });
-      window.addEventListener("wheel", noteEntryWheel, { once: true, passive: true });
-      window.addEventListener("touchstart", noteEntryTouchStart, { passive: true });
-      window.addEventListener("touchmove", noteEntryTouchMove, { passive: true });
-      window.addEventListener("keydown", noteEntryKey);
-      requestAnimationFrame(resetEntryScroll);
-      window.setTimeout(resetEntryScroll, 120);
+      if (isFreshLandingEntry) {
+        window.addEventListener("load", resetFreshLandingScroll, { once: true });
+        window.addEventListener("wheel", noteEntryWheel, { once: true, passive: true });
+        window.addEventListener("touchstart", noteEntryTouchStart, { passive: true });
+        window.addEventListener("touchmove", noteEntryTouchMove, { passive: true });
+        window.addEventListener("keydown", noteEntryKey);
+        requestAnimationFrame(resetFreshLandingScroll);
+        window.setTimeout(resetFreshLandingScroll, 120);
+      }
+      if (isDirectSectionEntry) {
+        window.addEventListener("click", (event) => {
+          if (
+            event.defaultPrevented ||
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            !(event.target instanceof Element)
+          ) return;
+          const link = event.target.closest('a[href="#top"]');
+          if (!link || link.target === "_blank") return;
+          event.preventDefault();
+          window.location.assign(`${window.location.pathname}?landing=1#top`);
+        }, true);
+        window.addEventListener("load", () => {
+          const target = document.getElementById(window.location.hash.slice(1));
+          if (!target) return;
+          const root = document.documentElement;
+          const previousBehavior = root.style.scrollBehavior;
+          root.style.scrollBehavior = "auto";
+          target.scrollIntoView({ block: "start" });
+          requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
+        }, { once: true });
+      }
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=105" defer></script>
+    <script src="main.js?v=106" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
-    <script src="assets/motion/scroll-presentation.js?v=3" defer></script>
+    <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
     <script src="assets/motion/about-wormhole.js?v=8" defer></script>
   </head>
   <body>
@@ -204,11 +232,11 @@
         </div>
 
         <div class="project-list">
-          <article class="project-row project-has-gallery project-alternate">
+          <article class="project-row project-has-gallery project-alternate" id="flight-tracker">
             <p class="project-kind">SIGNAL PROCESSING</p>
             <div class="project-copy">
               <h3>
-                <a href="blog/flight-path-tracking/index.html">Flight tracker</a>
+                Flight tracker
               </h3>
               <p>
                 Using an RTL-SDR, I sampled ADS-B signals from aircraft, demodulated and decoded
@@ -222,7 +250,7 @@
                     <path d="M5 11 11 5M5.5 5H11v5.5" />
                   </svg>
                 </a>
-                <a href="blog/flight-path-tracking/index.html">
+                <a href="blog/flight-path-tracking/index.html?return=project-section">
                   <span>Blog</span>
                   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                     <path d="M5 11 11 5M5.5 5H11v5.5" />
@@ -249,7 +277,7 @@
             </figure>
           </article>
 
-          <article class="project-row project-featured project-has-gallery">
+          <article class="project-row project-featured project-has-gallery" id="auxetic-materials">
             <p class="project-kind">MATERIALS RESEARCH</p>
             <div class="project-copy">
               <h3>Auxetic material networks</h3>
@@ -293,7 +321,7 @@
             </figure>
           </article>
 
-          <article class="project-row project-has-gallery">
+          <article class="project-row project-has-gallery" id="headline-sentiment">
             <p class="project-kind">NATURAL LANGUAGE PROCESSING</p>
             <div class="project-copy">
               <h3>Financial headline sentiment</h3>
@@ -338,7 +366,7 @@
         </div>
 
         <div class="project-list">
-          <article class="project-row project-has-gallery app-row project-alternate">
+          <article class="project-row project-has-gallery app-row project-alternate" id="doromo">
             <div class="project-copy">
               <p class="project-kind">SELF-CARE / ROUTINES</p>
               <h3 class="app-title">
@@ -382,7 +410,7 @@
             </figure>
           </article>
 
-          <article class="project-row project-has-gallery app-row">
+          <article class="project-row project-has-gallery app-row" id="repp">
             <div class="project-copy">
               <p class="project-kind">STRENGTH TRAINING</p>
               <h3 class="app-title">
@@ -447,19 +475,19 @@
             <p class="blog-entry-kind">PROJECT NOTES <span>·</span> WAVE INTERFERENCE</p>
             <div class="blog-entry-copy">
               <h3 class="blog-entry-title">
-                <a href="blog/fringe-atlas/index.html">Fringe Atlas: A Small Wave Experiment</a>
+                <a href="blog/fringe-atlas/index.html?return=blog-section">Fringe Atlas: A Small Wave Experiment</a>
               </h3>
               <p>
                 A short note on keeping a wave-interference experiment simple and fun to explore.
               </p>
               <nav class="blog-entry-links" aria-label="Fringe Atlas article links">
-                <a href="blog/fringe-atlas/index.html">
+                <a href="blog/fringe-atlas/index.html?return=blog-section">
                   <span>Read the post</span>
                   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                     <path d="M5 11 11 5M5.5 5H11v5.5" />
                   </svg>
                 </a>
-                <a href="https://dkeruan-github-io.pages.dev/fringe-atlas/" target="_blank" rel="noopener noreferrer">
+                <a href="https://dkeruan-github-io.pages.dev/fringe-atlas/?return=blog-section" target="_blank" rel="noopener noreferrer">
                   <span>Try the experiment</span>
                   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                     <path d="M5 11 11 5M5.5 5H11v5.5" />
@@ -477,7 +505,7 @@
                 referrerpolicy="no-referrer"
                 scrolling="no"
               ></iframe>
-              <a href="blog/fringe-atlas/index.html" aria-label="Read the Fringe Atlas post"></a>
+              <a href="blog/fringe-atlas/index.html?return=blog-section" aria-label="Read the Fringe Atlas post"></a>
             </figure>
           </article>
 
@@ -485,14 +513,14 @@
             <p class="blog-entry-kind">PROJECT NOTES <span>·</span> SIGNAL PROCESSING</p>
             <div class="blog-entry-copy">
               <h3 class="blog-entry-title">
-                <a href="blog/flight-path-tracking/index.html">Building a Local ADS-B Flight Tracker with RTL-SDR and GNU Radio</a>
+                <a href="blog/flight-path-tracking/index.html?return=blog-section">Building a Local ADS-B Flight Tracker with RTL-SDR and GNU Radio</a>
               </h3>
               <p>
                 Follow an aircraft broadcast from the antenna through GNU Radio and Python to a local map,
                 with the practical lessons and troubleshooting along the way.
               </p>
               <nav class="blog-entry-links" aria-label="Flight tracker article links">
-                <a href="blog/flight-path-tracking/index.html">
+                <a href="blog/flight-path-tracking/index.html?return=blog-section">
                   <span>Read the post</span>
                   <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
                     <path d="M5 11 11 5M5.5 5H11v5.5" />
@@ -507,7 +535,7 @@
               </nav>
             </div>
             <figure class="blog-entry-preview">
-              <a href="blog/flight-path-tracking/index.html" aria-label="Read the Flight Tracker post">
+              <a href="blog/flight-path-tracking/index.html?return=blog-section" aria-label="Read the Flight Tracker post">
                 <img
                   src="assets/images/flight_tracker_screenshot_1.png"
                   alt="Flight tracker dashboard showing aircraft positions and received paths on a map"

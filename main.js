@@ -35,6 +35,13 @@
   });
   document.title = `${SITE_NAME} — Creative Portfolio`;
 
+  if (document.documentElement.classList.contains("is-section-entry")) {
+    const siteHeader = document.querySelector(".site-header");
+    siteHeader?.classList.add("is-page-nav");
+    if (siteHeader) siteHeader.inert = false;
+    return;
+  }
+
   if (!canvas) return;
 
   const context = canvas.getContext("2d", { alpha: false });
@@ -66,6 +73,7 @@
   const projectsSection = document.querySelector("#projects");
   const projectsHeading = projectsSection?.querySelector(".section-heading");
   const projectsList = projectsSection?.querySelector(".project-list");
+  const projectsBrowseRow = projectsSection?.querySelector(".browse-all-row");
   const projectsLinks = document.querySelectorAll('.site-nav a[href="#projects"], .skip-link[href="#projects"]');
   const landingLinks = document.querySelectorAll(".wordmark, .back-to-top");
   const welcomeSection = document.querySelector("#welcome");
@@ -80,6 +88,7 @@
   const CACHE_RANGE = 1 << CACHE_BITS;
   const CACHE_SIZE = 1 << (CACHE_BITS * (SAMPLE_POINTS.length + 1));
 
+  const historyRestoredEntry = document.documentElement.dataset.historyRestore === "true";
   const suppliedProfile = window.BLACKHOLE_ENTRY_PROFILE;
   const profile = suppliedProfile?.keys?.length > 1 ? suppliedProfile : DEFAULT_PROFILE;
   const formationTimelineDuration = 6.4;
@@ -97,7 +106,7 @@
   let bridgeRenderProgress = 0;
   let bridgeInitialized = false;
   let layout = null;
-  let elapsed = motionPreference.matches ? formationDuration : 0;
+  let elapsed = motionPreference.matches || historyRestoredEntry ? formationDuration : 0;
   let startAt = performance.now() - elapsed * 1000;
   let lastFrameAt = 0;
   let pendingScrollRender = false;
@@ -115,7 +124,7 @@
   );
   // At the top of a fresh visit the track origin is already known. Arm it now so
   // the viewer's first post-formation scroll actually advances the scene.
-  let scrollRangeActivated = window.scrollY <= scrollOrigin + 1;
+  let scrollRangeActivated = historyRestoredEntry || window.scrollY <= scrollOrigin + 1;
   let scrollDirty = true;
   let onScreen = true;
   let initialized = false;
@@ -936,11 +945,14 @@
     setOpacity(projectsSection, projectsTitleProgress > 0 || projectsVisibleWithoutMotion ? 1 : 0);
     setOpacity(projectsHeading, projectsTitleProgress);
     setOpacity(projectsList, projectsCardsProgress);
+    setOpacity(projectsBrowseRow, projectsCardsProgress);
     setTransform(projectsHeading, `translate3d(0, ${((1 - projectsTitleProgress) * 24).toFixed(2)}px, 0)`);
     setTransform(projectsList, `translate3d(0, ${((1 - projectsCardsProgress) * 28).toFixed(2)}px, 0)`);
+    setTransform(projectsBrowseRow, `translate3d(0, ${((1 - projectsCardsProgress) * 28).toFixed(2)}px, 0)`);
     if (projectsSection) {
       projectsSection.inert = !projectsVisibleWithoutMotion && projectsTitleProgress <= 0;
       if (projectsList) projectsList.inert = !projectsVisibleWithoutMotion && projectsCardsProgress < 0.98;
+      if (projectsBrowseRow) projectsBrowseRow.inert = !projectsVisibleWithoutMotion && projectsCardsProgress < 0.98;
       const previousTop = Number.parseFloat(projectsSection.style.top) || 0;
       const naturalTop = projectsSection.getBoundingClientRect().top + window.scrollY - previousTop;
       const revealStartScroll = scrollOrigin + projectStops.titleStart * scrollDistance;
@@ -1679,6 +1691,15 @@
     scrollDirty = true;
     scheduleFrame();
   }, { passive: true });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted || !historyRestoredEntry || !horizonTrack) return;
+    scrollOrigin = window.scrollY + horizonTrack.getBoundingClientRect().top;
+    scrollRangeActivated = true;
+    scrollDirty = true;
+    updateScrollProgress();
+    scheduleFrame();
+  }, { once: true });
 
   window.addEventListener("resize", () => {
     scrollDirty = true;

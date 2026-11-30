@@ -6,8 +6,9 @@
     <meta name="theme-color" content="#050505" />
     <meta name="description" content="A short note on making a simple, hands-on wave-interference experiment." />
     <title>Fringe Atlas: A Small Wave Experiment — Daniel Ruan</title>
-    <link rel="stylesheet" href="../../styles.css?v=27" />
+    <link rel="stylesheet" href="../../styles.css?v=29" />
     <link rel="stylesheet" href="../flight-path-tracking/article.css" />
+    <script src="../../assets/motion/navigation-context.js" defer></script>
   </head>
   <body class="blog-article-page">
     <header class="site-header is-page-nav">
@@ -17,6 +18,7 @@
       </a>
       <nav class="site-nav" aria-label="Article navigation">
         <a href="../../index.html#projects">Projects</a>
+        <a href="../../index.html#apps">Apps</a>
         <a href="../../index.html#blog">Blog</a>
       </nav>
     </header>
@@ -24,7 +26,7 @@
     <main class="blog-post-shell">
       <nav class="blog-post-breadcrumb" aria-label="Breadcrumb">
         <ol>
-          <li><a href="../../index.html#blog">Blog</a></li>
+          <li><a href="../../blog/" data-archive-link>All blogs</a></li>
           <li class="breadcrumb-separator" aria-hidden="true">/</li>
           <li><span aria-current="page">Fringe Atlas</span></li>
         </ol>
@@ -34,7 +36,7 @@
         <header class="blog-post-header">
           <h1>Fringe Atlas: A Small Wave Experiment</h1>
           <p class="blog-post-dek">A simple, hands-on way to play with wave interference.</p>
-          <a class="post-repo-link" href="https://dkeruan-github-io.pages.dev/fringe-atlas/" target="_blank" rel="noopener noreferrer">
+          <a class="post-repo-link" href="https://dkeruan-github-io.pages.dev/fringe-atlas/?return=blog-section" target="_blank" rel="noopener noreferrer">
             <span>Open the live experiment</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5 11 11 5M5.5 5H11v5.5" /></svg>
           </a>
         </header>
@@ -46,8 +48,7 @@
         </div>
 
         <footer class="blog-post-footer">
-          <a href="../../index.html#blog">Back to the blog</a>
-          <a href="../../index.html#top">Back to main page</a>
+          <a href="../../blog/" data-context-return data-return-default="all-blogs">Back to all blogs</a>
         </footer>
       </article>
     </main>

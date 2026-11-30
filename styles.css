@@ -297,6 +297,37 @@ a:focus-visible {
   will-change: opacity;
 }
 
+html.is-section-entry .horizon-track {
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+html.is-section-entry .hero,
+html.is-section-entry .welcome-section {
+  display: none;
+}
+
+html.is-section-entry .site-header {
+  border-bottom: 1px solid rgba(245, 245, 242, 0.14);
+  padding-block: 0.75rem;
+  background: var(--black);
+}
+
+html.is-section-entry .projects-section {
+  margin-bottom: 0;
+  opacity: 1;
+  top: auto !important;
+}
+
+html.is-section-entry #flight-tracker,
+html.is-section-entry #auxetic-materials,
+html.is-section-entry #headline-sentiment,
+html.is-section-entry #doromo,
+html.is-section-entry #repp {
+  scroll-margin-top: clamp(5rem, 11vh, 8rem);
+}
+
 .welcome-copy {
   width: min(100%, 84rem);
   margin: 0 auto;
@@ -759,6 +790,13 @@ a:focus-visible {
 .project-copy { transition-delay: 0ms; }
 .scroll-reveal { transition-delay: 200ms; }
 .project-gallery { transition-delay: 400ms; }
+
+/* App rows are tall portrait showcases; reveal them quickly so a normal
+   scroll does not carry the copy and screenshots past before they appear. */
+.apps-section .scroll-reveal {
+  transition-duration: 560ms;
+  transition-delay: 0ms;
+}
 
 @media (max-width: 810px), (max-height: 739px) {
   .projects-section .project-list.is-stacked .project-row {

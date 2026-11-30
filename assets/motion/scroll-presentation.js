@@ -1,7 +1,7 @@
 (() => {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   if (!reducedMotion.matches && "IntersectionObserver" in window) {
-    const revealTargets = document.querySelectorAll([
+    const revealTargets = Array.from(document.querySelectorAll([
       ".section-heading",
       ".project-copy",
       ".project-gallery",
@@ -10,19 +10,43 @@
       ".about-artwork",
       ".contact-section h2",
       ".contact-section > div",
-    ].join(","));
+    ].join(",")));
+    let revealFrame = 0;
+    const revealTarget = (target) => {
+      target.classList.add("is-revealed");
+      observer.unobserve(target);
+    };
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-revealed");
-        observer.unobserve(entry.target);
+        revealTarget(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: "0px 0px -4% 0px" });
+    }, { threshold: 0.01, rootMargin: "0px 0px 18% 0px" });
     revealTargets.forEach((target) => {
       if (target.closest(".projects-section, .about-section")) return;
       target.classList.add("scroll-reveal");
       observer.observe(target);
     });
+
+    // A fast wheel or touch fling can move a tall app card through the viewport
+    // between intersection callbacks. Reveal anything already passed so it is
+    // present if the visitor scrolls back to that section.
+    const revealPassedTargets = () => {
+      revealFrame = 0;
+      const revealBoundary = window.innerHeight * 1.08;
+      revealTargets.forEach((target) => {
+        if (target.classList.contains("scroll-reveal")
+          && !target.classList.contains("is-revealed")
+          && target.getBoundingClientRect().top <= revealBoundary) {
+          revealTarget(target);
+        }
+      });
+    };
+    window.addEventListener("scroll", () => {
+      if (revealFrame) return;
+      revealFrame = window.requestAnimationFrame(revealPassedTargets);
+    }, { passive: true });
+    revealPassedTargets();
 
   }
 

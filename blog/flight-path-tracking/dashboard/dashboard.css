@@ -497,7 +497,7 @@ kbd { padding: 8px; color: var(--neutral-10); border: 1px solid var(--stroke); b
   .brand-lockup { min-width: auto; gap: 8px; }
   .brand-mark { width: 31px; height: 31px; border-radius: 8px; }
   .brand-copy strong { font-size: 13px; }
-  .brand-copy small { display: none; }
+  .brand-copy small { display: block; font-size: 8px; }
   .header-meta { gap: 0; }
   .connection-status { max-width: 125px; gap: 6px; font-size: 12px; line-height: 1.35; }
   .updated-block { display: none; }
