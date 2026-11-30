@@ -141,7 +141,10 @@
         const scheduleSectionEntry = () => {
           requestAnimationFrame(() => requestAnimationFrame(placeSectionEntry));
         };
-        window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
+        // Section URLs may return from the back-forward cache with the old
+        // scroll offset restored. Re-align the requested section on every
+        // pageshow, including persisted history restores.
+        window.addEventListener("pageshow", scheduleSectionEntry);
         document.fonts?.ready.then(scheduleSectionEntry);
       }
     </script>
