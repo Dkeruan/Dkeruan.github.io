@@ -14,7 +14,9 @@
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
       document.documentElement.classList.toggle("is-section-entry", isDirectSectionEntry);
       if (!isDirectSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
-      if (window.history) window.history.scrollRestoration = "auto";
+      if (window.history) {
+        window.history.scrollRestoration = isDirectSectionEntry ? "manual" : "auto";
+      }
     </script>
     <meta
       name="description"
@@ -97,15 +99,25 @@
           event.preventDefault();
           window.location.assign(`${window.location.pathname}?landing=1#top`);
         }, true);
-        window.addEventListener("load", () => {
+        const placeSectionEntry = () => {
           const target = document.getElementById(window.location.hash.slice(1));
           if (!target) return;
           const root = document.documentElement;
           const previousBehavior = root.style.scrollBehavior;
           root.style.scrollBehavior = "auto";
-          target.scrollIntoView({ block: "start" });
-          requestAnimationFrame(() => { root.style.scrollBehavior = previousBehavior; });
-        }, { once: true });
+          const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
+          const targetTop = target.getBoundingClientRect().top + window.scrollY;
+          window.scrollTo({ top: Math.max(0, targetTop - headerHeight - 12), behavior: "auto" });
+          requestAnimationFrame(() => {
+            root.style.scrollBehavior = previousBehavior;
+            if (window.history) window.history.scrollRestoration = "auto";
+          });
+        };
+        const scheduleSectionEntry = () => {
+          requestAnimationFrame(() => requestAnimationFrame(placeSectionEntry));
+        };
+        window.addEventListener("pageshow", scheduleSectionEntry, { once: true });
+        document.fonts?.ready.then(scheduleSectionEntry);
       }
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
