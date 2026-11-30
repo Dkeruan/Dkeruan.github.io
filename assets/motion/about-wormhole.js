@@ -4,7 +4,14 @@
   const canvas = stage?.querySelector("canvas");
   const about = document.querySelector("#about");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  if (!track || !stage || !canvas || !about || reducedMotion.matches) return;
+  if (
+    !track ||
+    !stage ||
+    !canvas ||
+    !about ||
+    document.documentElement.classList.contains("is-about-navigation") ||
+    reducedMotion.matches
+  ) return;
 
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return;

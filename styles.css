@@ -320,6 +320,10 @@ html.is-section-navigation .site-header {
   background: var(--black);
 }
 
+html.is-about-navigation .about-wormhole-track {
+  display: none;
+}
+
 html.is-section-entry .projects-section {
   margin-bottom: 0;
   opacity: 1;

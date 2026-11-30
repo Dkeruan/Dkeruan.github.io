@@ -17,6 +17,10 @@
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
       document.documentElement.classList.toggle("is-section-entry", useStaticSectionEntry);
       document.documentElement.classList.toggle("is-section-navigation", isExplicitSectionEntry);
+      document.documentElement.classList.toggle(
+        "is-about-navigation",
+        isExplicitSectionEntry && requestedSection === "about"
+      );
       if (!useStaticSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
       if (window.history) {
         window.history.scrollRestoration = isDirectSectionEntry ? "manual" : "auto";
@@ -41,7 +45,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=31" />
+    <link rel="stylesheet" href="styles.css?v=32" />
     <script>
       let entryInputStarted = false;
       let entryTouchY = null;
@@ -104,12 +108,44 @@
           window.location.assign(`${window.location.pathname}?landing=1#top`);
         }, true);
         const placeSectionEntry = () => {
-          const target = document.getElementById(window.location.hash.slice(1));
+          const sectionId = window.location.hash.slice(1);
+          const target = document.getElementById(sectionId);
           if (!target) return;
           const root = document.documentElement;
           const previousBehavior = root.style.scrollBehavior;
           root.style.scrollBehavior = "auto";
           const headerHeight = document.querySelector(".site-header")?.getBoundingClientRect().height ?? 0;
+
+          if (document.documentElement.classList.contains("is-section-navigation")) {
+            const horizonTrack = document.querySelector("[data-horizon-track]");
+            if (horizonTrack) {
+              // Finish the sticky hero timeline first so downstream section positions are stable.
+              const trackTop = horizonTrack.getBoundingClientRect().top + window.scrollY;
+              const sequenceDistance = Math.max(
+                1,
+                horizonTrack.getBoundingClientRect().height - window.innerHeight - window.innerHeight * 0.8
+              );
+              const sequenceEnd = trackTop + sequenceDistance;
+              window.scrollTo({ top: sequenceEnd, behavior: "auto" });
+
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                const currentTarget = document.getElementById(sectionId);
+                if (currentTarget) {
+                  const targetTop = currentTarget.getBoundingClientRect().top + window.scrollY;
+                  const destination = sectionId === "projects"
+                    ? sequenceEnd
+                    : Math.max(sequenceEnd, targetTop - headerHeight - 12);
+                  window.scrollTo({ top: destination, behavior: "auto" });
+                }
+                requestAnimationFrame(() => {
+                  root.style.scrollBehavior = previousBehavior;
+                  if (window.history) window.history.scrollRestoration = "auto";
+                });
+              }));
+              return;
+            }
+          }
+
           const targetTop = target.getBoundingClientRect().top + window.scrollY;
           window.scrollTo({ top: Math.max(0, targetTop - headerHeight - 12), behavior: "auto" });
           requestAnimationFrame(() => {
@@ -130,7 +166,7 @@
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
-    <script src="assets/motion/about-wormhole.js?v=8" defer></script>
+    <script src="assets/motion/about-wormhole.js?v=9" defer></script>
   </head>
   <body>
     <a class="skip-link" href="#projects">Skip to projects</a>
