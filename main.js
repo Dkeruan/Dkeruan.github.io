@@ -123,9 +123,10 @@
     1,
     (horizonTrack?.getBoundingClientRect().height ?? 0) - window.innerHeight - landingBuffer()
   );
-  // At the top of a fresh visit the track origin is already known. Arm it now so
-  // the viewer's first post-formation scroll actually advances the scene.
-  let scrollRangeActivated = sectionNavigationEntry || historyRestoredEntry || window.scrollY <= scrollOrigin + 1;
+  // Leave a fresh landing unarmed until formation settles. If someone scrolls
+  // during the blast, updateScrollProgress extends the track and rebases the
+  // sequence at their current position instead of jumping through the story.
+  let scrollRangeActivated = sectionNavigationEntry || historyRestoredEntry;
   let scrollRangeCalibrated = false;
   let scrollDirty = true;
   let onScreen = true;
