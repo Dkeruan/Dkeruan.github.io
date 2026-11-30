@@ -1023,6 +1023,14 @@
     const target = document.getElementById(sectionId);
     if (!target) return;
 
+    if (window.history) {
+      window.history.scrollRestoration = "manual";
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}#${sectionId}`
+      );
+    }
     const previousBehavior = pageRoot.style.scrollBehavior;
     pageRoot.style.scrollBehavior = "auto";
     const maxScroll = Math.max(
@@ -1051,14 +1059,6 @@
     updatePresentation();
 
     pageRoot.style.scrollBehavior = previousBehavior;
-    if (window.history) {
-      window.history.replaceState(
-        window.history.state,
-        "",
-        `${window.location.pathname}${window.location.search}#${sectionId}`
-      );
-      window.history.scrollRestoration = "auto";
-    }
     pendingScrollRender = true;
     scheduleFrame();
   }
