@@ -314,6 +314,12 @@ html.is-section-entry .site-header {
   background: var(--black);
 }
 
+html.is-section-navigation .site-header {
+  border-bottom: 1px solid rgba(245, 245, 242, 0.14);
+  padding-block: 0.75rem;
+  background: var(--black);
+}
+
 html.is-section-entry .projects-section {
   margin-bottom: 0;
   opacity: 1;

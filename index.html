@@ -11,11 +11,13 @@
       const requestedSection = new URLSearchParams(window.location.search).get("section");
       const isExplicitSectionEntry = isSectionHash && requestedSection === window.location.hash.slice(1);
       const isDirectSectionEntry = isSectionHash && (!isHistoryRestore || isExplicitSectionEntry);
+      const useStaticSectionEntry = isDirectSectionEntry && !isExplicitSectionEntry;
       const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
         && (!window.location.hash || window.location.hash === "#top");
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
-      document.documentElement.classList.toggle("is-section-entry", isDirectSectionEntry);
-      if (!isDirectSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
+      document.documentElement.classList.toggle("is-section-entry", useStaticSectionEntry);
+      document.documentElement.classList.toggle("is-section-navigation", isExplicitSectionEntry);
+      if (!useStaticSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
       if (window.history) {
         window.history.scrollRestoration = isDirectSectionEntry ? "manual" : "auto";
       }
@@ -39,7 +41,7 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="stylesheet" href="styles.css?v=30" />
+    <link rel="stylesheet" href="styles.css?v=31" />
     <script>
       let entryInputStarted = false;
       let entryTouchY = null;
@@ -124,7 +126,7 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=106" defer></script>
+    <script src="main.js?v=107" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>

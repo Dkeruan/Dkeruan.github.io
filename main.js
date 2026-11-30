@@ -89,6 +89,7 @@
   const CACHE_SIZE = 1 << (CACHE_BITS * (SAMPLE_POINTS.length + 1));
 
   const historyRestoredEntry = document.documentElement.dataset.historyRestore === "true";
+  const sectionNavigationEntry = document.documentElement.classList.contains("is-section-navigation");
   const suppliedProfile = window.BLACKHOLE_ENTRY_PROFILE;
   const profile = suppliedProfile?.keys?.length > 1 ? suppliedProfile : DEFAULT_PROFILE;
   const formationTimelineDuration = 6.4;
@@ -106,7 +107,7 @@
   let bridgeRenderProgress = 0;
   let bridgeInitialized = false;
   let layout = null;
-  let elapsed = motionPreference.matches || historyRestoredEntry ? formationDuration : 0;
+  let elapsed = motionPreference.matches || historyRestoredEntry || sectionNavigationEntry ? formationDuration : 0;
   let startAt = performance.now() - elapsed * 1000;
   let lastFrameAt = 0;
   let pendingScrollRender = false;
@@ -124,13 +125,14 @@
   );
   // At the top of a fresh visit the track origin is already known. Arm it now so
   // the viewer's first post-formation scroll actually advances the scene.
-  let scrollRangeActivated = historyRestoredEntry || window.scrollY <= scrollOrigin + 1;
+  let scrollRangeActivated = sectionNavigationEntry || historyRestoredEntry || window.scrollY <= scrollOrigin + 1;
+  let scrollRangeCalibrated = false;
   let scrollDirty = true;
   let onScreen = true;
   let initialized = false;
 
   hero.classList.add("is-scroll-sequence");
-  if (siteHeader) siteHeader.inert = true;
+  if (siteHeader) siteHeader.inert = !sectionNavigationEntry;
   const clamp = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
   const smoothstep = (low, high, value) => {
     const amount = clamp((value - low) / (high - low));
@@ -294,7 +296,7 @@
 
   landingLinks.forEach((link) => {
     link.addEventListener("click", (event) => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       // The hero stays sticky, so #top can already sit at the viewport top while
       // the document remains far below it. Explicitly return to document y = 0.
       window.requestAnimationFrame(() => {
@@ -1008,9 +1010,10 @@
       horizonTrack.getBoundingClientRect().height - window.innerHeight - landingBuffer()
     );
     updateProjectsEntryOffset();
-    scrollOrigin = scrollRangeActivated
+    scrollOrigin = scrollRangeCalibrated && scrollRangeActivated
       ? window.scrollY - scrollProgress * scrollDistance
       : trackTop;
+    scrollRangeCalibrated = true;
   }
 
   function renderScene(totalElapsed) {
@@ -1696,6 +1699,7 @@
     if (event.persisted || !historyRestoredEntry || !horizonTrack) return;
     scrollOrigin = window.scrollY + horizonTrack.getBoundingClientRect().top;
     scrollRangeActivated = true;
+    scrollRangeCalibrated = true;
     scrollDirty = true;
     updateScrollProgress();
     scheduleFrame();
