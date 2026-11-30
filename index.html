@@ -8,7 +8,9 @@
       const navigationEntry = performance.getEntriesByType?.("navigation")?.[0];
       const isHistoryRestore = navigationEntry?.type === "back_forward";
       const isSectionHash = /^#(?:projects|apps|blog|skills|about|contact|flight-tracker|auxetic-materials|headline-sentiment|doromo|repp)$/.test(window.location.hash);
-      const isDirectSectionEntry = isSectionHash && !isHistoryRestore;
+      const requestedSection = new URLSearchParams(window.location.search).get("section");
+      const isExplicitSectionEntry = isSectionHash && requestedSection === window.location.hash.slice(1);
+      const isDirectSectionEntry = isSectionHash && (!isHistoryRestore || isExplicitSectionEntry);
       const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
         && (!window.location.hash || window.location.hash === "#top");
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
@@ -139,12 +141,12 @@
         </a>
 
         <nav class="site-nav" aria-label="Main navigation">
-          <a href="#projects">Projects</a>
-          <a href="#apps">Apps</a>
-          <a href="#blog">Blog</a>
-          <a href="#skills">Skills</a>
-          <a href="#about">About</a>
-          <a href="#contact">Contact</a>
+          <a href="?section=projects#projects">Projects</a>
+          <a href="?section=apps#apps">Apps</a>
+          <a href="?section=blog#blog">Blog</a>
+          <a href="?section=skills#skills">Skills</a>
+          <a href="?section=about#about">About</a>
+          <a href="?section=contact#contact">Contact</a>
         </nav>
       </header>
 
