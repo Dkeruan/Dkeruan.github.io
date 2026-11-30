@@ -805,13 +805,6 @@ html.is-section-entry #repp {
 .scroll-reveal { transition-delay: 200ms; }
 .project-gallery { transition-delay: 400ms; }
 
-/* App rows are tall portrait showcases; reveal them quickly so a normal
-   scroll does not carry the copy and screenshots past before they appear. */
-.apps-section .scroll-reveal {
-  transition-duration: 560ms;
-  transition-delay: 0ms;
-}
-
 @media (max-width: 810px), (max-height: 739px) {
   .projects-section .project-list.is-stacked .project-row {
     position: relative;

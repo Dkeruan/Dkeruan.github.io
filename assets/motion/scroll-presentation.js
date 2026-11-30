@@ -23,7 +23,10 @@
       });
     }, { threshold: 0.01, rootMargin: "0px 0px 18% 0px" });
     revealTargets.forEach((target) => {
-      if (target.closest(".projects-section, .about-section")) return;
+      // Keep the app showcase readable during a fast scroll. A reveal that
+      // starts only after a card crosses the viewport can finish after the
+      // visitor has already reached the next section.
+      if (target.closest(".projects-section, .apps-section, .about-section")) return;
       target.classList.add("scroll-reveal");
       observer.observe(target);
     });
