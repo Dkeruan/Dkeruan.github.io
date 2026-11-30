@@ -45,20 +45,6 @@ export function displacementAt(x, z, state, timeSeconds) {
   return wave * Math.sqrt(MODEL.softening) / sourceSum * MODEL.heightScale;
 }
 
-export function relativeIntensityAt(x, z, state) {
-  const k = TAU / state.wavelength;
-  const phaseB = state.phaseDeg * Math.PI / 180;
-  const rA = distanceFrom(x, z, state.sourceA);
-  const rB = distanceFrom(x, z, state.sourceB);
-  const aA = radialAmplitude(rA, 1);
-  const aB = radialAmplitude(rB, state.balance);
-  const angleA = k * rA;
-  const angleB = k * rB + phaseB;
-  const real = aA * Math.cos(angleA) + aB * Math.cos(angleB);
-  const imaginary = aA * Math.sin(angleA) + aB * Math.sin(angleB);
-  const sourceSum = 1 + state.balance;
-  return Math.max(0, Math.min(1, MODEL.softening * (real * real + imaginary * imaginary) / (sourceSum * sourceSum)));
-}
 
 export function clampSource(source) {
   return {
@@ -70,9 +56,4 @@ export function clampSource(source) {
 export function formatCoordinate(value) {
   const fixed = Math.abs(value).toFixed(2);
   return value < -0.005 ? `−${fixed}` : value > 0.005 ? fixed : "0.00";
-}
-
-export function balanceDescription(balance) {
-  if (balance >= 0.98) return "Equal source strengths · opposed waves can cancel where local amplitudes match.";
-  return "Unequal source strengths · cancellation still depends on local amplitudes and phase.";
 }

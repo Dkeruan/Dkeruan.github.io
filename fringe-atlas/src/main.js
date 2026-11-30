@@ -1,19 +1,16 @@
 import { createFieldRenderer } from "./field-renderer.js";
 import {
-  balanceDescription,
   clampSource,
   DEFAULT_STATE,
   displacementAt,
   DOMAIN,
   formatCoordinate,
-  relativeIntensityAt,
 } from "./wave-model.js";
 
 const $ = (selector) => document.querySelector(selector);
 const field = $(".field");
 const stage = $("#field-stage");
 const canvas = $("#field-canvas");
-const asciiField = $("#ascii-field");
 const fallback = $("#field-fallback");
 const sourceButtons = {
   sourceA: $("#source-a"),
@@ -36,8 +33,6 @@ let animationFrame = 0;
 let sceneVisible = true;
 let elapsedBeforePlay = 0;
 let clockStartedAt = performance.now();
-let lastAsciiDraw = 0;
-let asciiDrawPending = false;
 let activePointer = null;
 
 try {
@@ -51,15 +46,11 @@ function getElapsed(now = performance.now()) {
 }
 
 function setView(view) {
-  if (view !== "surface" && view !== "intensity" && view !== "ascii") return;
+  if (view !== "surface" && view !== "intensity") return;
   state.view = view;
   field.dataset.view = view;
   stage.dataset.view = view;
-  $("#field-view-title").textContent = {
-    surface: "SURFACE HEIGHT",
-    intensity: "RELATIVE INTENSITY",
-    ascii: "ASCII · RELATIVE INTENSITY",
-  }[view];
+  $("#field-view-title").textContent = view === "surface" ? "HEIGHT" : "INTERFERENCE PATTERN";
 
   document.querySelectorAll(".view-button").forEach((button) => {
     const active = button.dataset.view === view;
@@ -67,11 +58,7 @@ function setView(view) {
     button.setAttribute("aria-pressed", String(active));
   });
 
-  const timeIsVisible = view === "surface";
-  $("#motion-state").textContent = timeIsVisible ? (state.running ? "RUNNING" : "PAUSED") : "TIME-INDEPENDENT";
-  $("#time-readout").parentElement.hidden = !timeIsVisible;
-  $(".clock-separator").hidden = !timeIsVisible;
-  $("#play-toggle").disabled = !timeIsVisible;
+  $("#play-toggle").disabled = view !== "surface";
   updateAccessibleSummary();
   requestDraw(true);
 }
@@ -79,52 +66,37 @@ function setView(view) {
 function showWebGLFallback(error) {
   if (!fallback) return;
   fallback.hidden = false;
-  fallback.textContent = "WebGL 2 could not start. The ASCII intensity map remains available; reload the page to try the 3D field again.";
+  fallback.textContent = "The wave field could not start. Try a browser with WebGL 2 enabled.";
   canvas.setAttribute("aria-hidden", "true");
-  if (state) {
-    state.view = "ascii";
-    field.dataset.view = "ascii";
-    stage.dataset.view = "ascii";
-    document.querySelectorAll(".view-button").forEach((button) => {
-      const active = button.dataset.view === "ascii";
-      button.classList.toggle("is-active", active);
-      button.setAttribute("aria-pressed", String(active));
-    });
-    $("#field-view-title").textContent = "ASCII · RELATIVE INTENSITY";
-    $("#motion-state").textContent = "TIME-INDEPENDENT";
-    $("#time-readout").parentElement.hidden = true;
-    $("#play-toggle").disabled = true;
-    updateAccessibleSummary();
-  }
+  document.querySelectorAll(".view-button, .range-control input, #source-a, #source-b, #play-toggle, #reset-button").forEach((control) => {
+    control.disabled = true;
+  });
   if (error) console.warn("Fringe Atlas graphics fallback:", error.message);
-  requestDraw(true);
 }
 
 function updateAccessibleSummary() {
-  const viewNames = {
-    surface: "moving surface height",
-    intensity: "stationary relative intensity",
-    ascii: "ASCII-shaded relative intensity",
-  };
-  const sourceA = `A at x ${formatCoordinate(state.sourceA.x)}, z ${formatCoordinate(state.sourceA.z)}`;
-  const sourceB = `B at x ${formatCoordinate(state.sourceB.x)}, z ${formatCoordinate(state.sourceB.z)}`;
-  const message = `${viewNames[state.view]}. Relative phase ${Math.round(state.phaseDeg)} degrees. Wavelength ${state.wavelength.toFixed(2)} view units. Source B strength ${state.balance.toFixed(2)} relative to A. ${sourceA}; ${sourceB}.`;
+  const viewName = state.view === "surface" ? "moving wave height" : "still interference pattern";
+  const sourceA = "A at x " + formatCoordinate(state.sourceA.x) + ", z " + formatCoordinate(state.sourceA.z);
+  const sourceB = "B at x " + formatCoordinate(state.sourceB.x) + ", z " + formatCoordinate(state.sourceB.z);
+  const message = viewName + ". Relative phase " + Math.round(state.phaseDeg)
+    + " degrees. Wavelength " + state.wavelength.toFixed(2)
+    + " view units. Source B strength " + state.balance.toFixed(2)
+    + " relative to A. " + sourceA + "; " + sourceB + ".";
   $("#field-status").textContent = message;
-  canvas.setAttribute("aria-label", `A ${viewNames[state.view]} made by two coherent point sources. ${sourceA}; ${sourceB}. Move a source handle to reshape the field.`);
-  sourceButtons.sourceA.setAttribute("aria-label", `Source A at x ${formatCoordinate(state.sourceA.x)}, z ${formatCoordinate(state.sourceA.z)}. Drag to move, or use the arrow keys to nudge it.`);
-  sourceButtons.sourceB.setAttribute("aria-label", `Source B at x ${formatCoordinate(state.sourceB.x)}, z ${formatCoordinate(state.sourceB.z)}. Drag to move, or use the arrow keys to nudge it.`);
+  canvas.setAttribute("aria-label", "A " + viewName + " made by two coherent point sources. "
+    + sourceA + "; " + sourceB + ". Move a source handle to reshape the field.");
+  sourceButtons.sourceA.setAttribute("aria-label", "Source A at x " + formatCoordinate(state.sourceA.x)
+    + ", z " + formatCoordinate(state.sourceA.z) + ". Drag to move, or use the arrow keys to nudge it.");
+  sourceButtons.sourceB.setAttribute("aria-label", "Source B at x " + formatCoordinate(state.sourceB.x)
+    + ", z " + formatCoordinate(state.sourceB.z) + ". Drag to move, or use the arrow keys to nudge it.");
 }
 
 function updateReadouts() {
-  $("#phase-value").textContent = `${Math.round(state.phaseDeg)}°`;
+  $("#phase-value").textContent = Math.round(state.phaseDeg) + "°";
   $("#wavelength-value").textContent = state.wavelength.toFixed(2);
   $("#balance-value").textContent = state.balance.toFixed(2);
-  $("#source-a-position").textContent = `${formatCoordinate(state.sourceA.x)}, ${formatCoordinate(state.sourceA.z)}`;
-  $("#source-b-position").textContent = `${formatCoordinate(state.sourceB.x)}, ${formatCoordinate(state.sourceB.z)}`;
-  $("#field-readout").textContent = balanceDescription(state.balance);
-  $("#motion-state").textContent = state.view === "surface"
-    ? (state.running ? "RUNNING" : "PAUSED")
-    : "TIME-INDEPENDENT";
+  $("#source-a-position").textContent = formatCoordinate(state.sourceA.x) + ", " + formatCoordinate(state.sourceA.z);
+  $("#source-b-position").textContent = formatCoordinate(state.sourceB.x) + ", " + formatCoordinate(state.sourceB.z);
   $("#play-label").textContent = state.running ? "PAUSE" : "PLAY";
   $("#play-toggle").classList.toggle("is-paused", !state.running);
   $("#play-toggle").setAttribute("aria-label", state.running ? "Pause the wave surface" : "Play the wave surface");
@@ -137,7 +109,7 @@ function positionSourceMarkers() {
     const source = state[key];
     let projected;
     if (renderer) {
-      projected = renderer.project(source, state.view);
+      projected = renderer.project(source);
     } else {
       const rect = stage.getBoundingClientRect();
       projected = {
@@ -150,66 +122,15 @@ function positionSourceMarkers() {
   }
 }
 
-function drawAscii() {
-  if (state.view !== "ascii" || !sceneVisible || document.hidden) return;
-  const stageWidth = stage.clientWidth;
-  if (stageWidth < 1) return;
-
-  const glyphWidth = 7.2;
-  const cols = Math.max(34, Math.min(96, Math.floor((stageWidth - 24) / glyphWidth)));
-  const rows = Math.max(14, Math.round(cols * 0.395));
-  const ramp = " .:-=+*#%@";
-  const lines = [];
-
-  for (let row = 0; row < rows; row += 1) {
-    const z = DOMAIN.maxZ - (row / Math.max(1, rows - 1)) * (DOMAIN.maxZ - DOMAIN.minZ);
-    let line = "";
-    for (let col = 0; col < cols; col += 1) {
-      const x = DOMAIN.minX + (col / Math.max(1, cols - 1)) * (DOMAIN.maxX - DOMAIN.minX);
-      const intensity = relativeIntensityAt(x, z, state);
-      const level = Math.pow(intensity, 0.78);
-      const glyphIndex = Math.min(ramp.length - 1, Math.floor(level * (ramp.length - 1)));
-      line += ramp[glyphIndex];
-    }
-    lines.push(line);
-  }
-
-  asciiField.textContent = lines.join("\n");
-  lastAsciiDraw = performance.now();
-  asciiDrawPending = false;
-}
-
 function requestDraw(force = false) {
-  if (!sceneVisible || document.hidden) return;
-  if (state.view === "ascii") {
-    if (animationFrame) cancelAnimationFrame(animationFrame);
-    animationFrame = 0;
-    if (force || performance.now() - lastAsciiDraw > 65) {
-      if (!asciiDrawPending) {
-        asciiDrawPending = true;
-        requestAnimationFrame(drawAscii);
-      }
-    } else if (!asciiDrawPending) {
-      asciiDrawPending = true;
-      window.setTimeout(() => {
-        asciiDrawPending = false;
-        drawAscii();
-      }, 70);
-    }
-    positionSourceMarkers();
-    return;
-  }
-
-  if (!renderer) {
-    drawAscii();
-    return;
-  }
-  if (!animationFrame) animationFrame = requestAnimationFrame(drawFrame);
+  if (!renderer || !sceneVisible || document.hidden) return;
   if (force && animationFrame) {
     cancelAnimationFrame(animationFrame);
-    animationFrame = requestAnimationFrame(drawFrame);
+    animationFrame = 0;
   }
+  if (!animationFrame) animationFrame = requestAnimationFrame(drawFrame);
 }
+
 
 function drawFrame(now) {
   animationFrame = 0;
@@ -217,7 +138,6 @@ function drawFrame(now) {
   const time = getElapsed(now);
   renderer?.draw(state, time);
   positionSourceMarkers();
-  if (state.view === "surface") $("#time-readout").textContent = time.toFixed(2);
   if (state.view === "surface" && state.running) animationFrame = requestAnimationFrame(drawFrame);
 }
 
@@ -228,7 +148,7 @@ function updateParameter() {
 
 function applyPointerPosition(key, event) {
   const point = renderer
-    ? renderer.screenToPlane(event.clientX, event.clientY, state.view)
+    ? renderer.screenToPlane(event.clientX, event.clientY)
     : (() => {
       const rect = stage.getBoundingClientRect();
       return {

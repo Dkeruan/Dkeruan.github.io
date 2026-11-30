@@ -284,13 +284,8 @@ export function createFieldRenderer(canvas, onError = () => {}, onResize = () =>
     gl.bindVertexArray(null);
   }
 
-  function project(point, view = "surface") {
+  function project(point) {
     const rect = canvas.getBoundingClientRect();
-    if (view === "ascii") {
-      const x = ((point.x - DOMAIN.minX) / (DOMAIN.maxX - DOMAIN.minX)) * rect.width;
-      const y = ((DOMAIN.maxZ - point.z) / (DOMAIN.maxZ - DOMAIN.minZ)) * rect.height;
-      return { x, y };
-    }
     const world = [point.x, 0.16, point.z];
     const relative = [world[0] - camera.eye[0], world[1] - camera.eye[1], world[2] - camera.eye[2]];
     const depth = vectorDot(relative, camera.forward);
@@ -299,17 +294,10 @@ export function createFieldRenderer(canvas, onError = () => {}, onResize = () =>
     return { x: ((ndcX + 1) * 0.5) * rect.width, y: ((1 - ndcY) * 0.5) * rect.height };
   }
 
-  function screenToPlane(clientX, clientY, view = "surface") {
+  function screenToPlane(clientX, clientY) {
     const rect = canvas.getBoundingClientRect();
     const localX = clientX - rect.left;
     const localY = clientY - rect.top;
-    if (view === "ascii") {
-      return {
-        x: DOMAIN.minX + (localX / rect.width) * (DOMAIN.maxX - DOMAIN.minX),
-        z: DOMAIN.maxZ - (localY / rect.height) * (DOMAIN.maxZ - DOMAIN.minZ),
-      };
-    }
-
     const ndcX = (localX / rect.width) * 2 - 1;
     const ndcY = 1 - (localY / rect.height) * 2;
     const ray = vectorNormalize([

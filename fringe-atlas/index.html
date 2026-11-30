@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#081216" />
-    <meta name="description" content="Move two coherent wave sources and explore the quiet channels and bright ridges their interference creates." />
-    <title>Fringe Atlas — a field of quiet</title>
+    <meta name="description" content="A small visual experiment for playing with wave interference." />
+    <title>Fringe Atlas — wave interference</title>
     <link rel="icon" type="image/svg+xml" href="./assets/fringe-mark.svg" />
     <link rel="preload" href="./assets/fonts/DepartureMono-Regular.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="./assets/fonts/instrument-serif-400-latin.woff2" as="font" type="font/woff2" crossorigin />
@@ -23,45 +23,32 @@
           <path d="M4.1 11.1a13.4 13.4 0 0 1 0 9.8M27.9 11.1a13.4 13.4 0 0 0 0 9.8" />
         </svg>
         <span class="brand-name">FRINGE ATLAS</span>
-        <span class="brand-index">/ FIELD STUDY 01</span>
+        <span class="brand-index">/ WAVE EXPERIMENT</span>
       </a>
-      <a class="nav-link" href="#field-notes">READ THE FIELD <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l9 9M4 11h7V4" /></svg></a>
     </header>
 
     <main id="top">
       <section class="experience" aria-labelledby="page-title">
         <div class="intro-row">
           <div class="intro-copy">
-            <h1 id="page-title">Where waves <span>agree.</span></h1>
-            <p class="intro-text">Two coherent sources write one changing surface. Move a source or turn its phase; the bright ridges and quiet channels redraw.</p>
-            <p class="drag-instruction">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v15M2.5 10h15M10 2.5 7.8 4.8M10 2.5l2.2 2.3M17.5 10l-2.3-2.2M17.5 10l-2.3 2.2M10 17.5l-2.2-2.3M10 17.5l2.2-2.3M2.5 10l2.3-2.2M2.5 10l2.3 2.2" /></svg>
-              Drag either source across the field
-            </p>
+            <h1 id="page-title">Two waves, <span>one pattern.</span></h1>
+            <p class="intro-text">Move either source or change phase, wavelength, or strength to see two waves overlap. Height shows their combined up-and-down motion; Pattern shows where they reinforce or cancel. This is a small damped-wave visualization, not simulated water.</p>
+
           </div>
-          <dl class="intro-facts" aria-label="Model summary">
-            <div><dt>MODEL</dt><dd>Coherent · monochromatic</dd></div>
-            <div><dt>SOURCES</dt><dd>Two point emitters</dd></div>
-            <div><dt>PLANE</dt><dd>Normalized 2D surface</dd></div>
-          </dl>
+
         </div>
 
         <div class="field" id="field">
           <div class="field-heading">
             <div class="field-mode-title">
               <span class="live-mark" aria-hidden="true"></span>
-              <span id="field-view-title">SURFACE HEIGHT</span>
+              <span id="field-view-title">HEIGHT</span>
             </div>
-            <div class="field-clock" aria-label="Simulation time">
-              <span id="motion-state">RUNNING</span>
-              <span class="clock-separator" aria-hidden="true">/</span>
-              <span>t = <output id="time-readout">0.00</output> s</span>
-            </div>
+
           </div>
 
           <div class="field-stage" id="field-stage">
             <canvas id="field-canvas" aria-label="A three-dimensional landscape from two coherent wave sources. Drag the labeled source handles to move the emitters."></canvas>
-            <pre class="ascii-field" id="ascii-field" aria-hidden="true"></pre>
 
             <div class="source-layer" id="source-layer">
               <button class="source-handle source-handle-a" id="source-a" type="button" aria-describedby="source-instructions" aria-label="Source A. Drag to move, or focus and use the arrow keys to nudge it.">
@@ -85,16 +72,16 @@
               <span class="source-readout"><i class="source-key source-key-a" aria-hidden="true"></i><span>A</span><output id="source-a-position">−1.70, 0.00</output></span>
               <span class="source-readout"><i class="source-key source-key-b" aria-hidden="true"></i><span>B</span><output id="source-b-position">1.70, 0.00</output></span>
             </div>
-            <p class="field-readout" id="field-readout" aria-live="polite">Equal source strengths · opposed waves can cancel where local amplitudes match.</p>
+
           </div>
 
           <div class="instrument-row">
             <fieldset class="view-control">
-              <legend>READ THE FIELD</legend>
+              <legend>VIEW</legend>
               <div class="view-buttons" role="group" aria-label="Field representation">
                 <button type="button" class="view-button is-active" data-view="surface" aria-pressed="true">HEIGHT</button>
-                <button type="button" class="view-button" data-view="intensity" aria-pressed="false">INTENSITY</button>
-                <button type="button" class="view-button" data-view="ascii" aria-pressed="false">ASCII</button>
+                <button type="button" class="view-button" data-view="intensity" aria-pressed="false">PATTERN</button>
+
               </div>
             </fieldset>
 
@@ -133,40 +120,12 @@
         </div>
       </section>
 
-      <section class="field-notes" id="field-notes" aria-labelledby="notes-title">
-        <div class="notes-heading">
-          <h2 id="notes-title">Quiet is a pattern, too.</h2>
-          <p>Each point receives both waves at once. Their signed displacements add; their relative phase decides whether the surface rises, falls, or settles into a node.</p>
-        </div>
-
-        <div class="notes-body">
-          <div class="equation-block">
-            <span class="note-label">THE SHARED FIELD</span>
-            <p class="equation"><i>η</i>(<b>x</b>, <i>t</i>) = <i>η</i><sub>A</sub> + <i>η</i><sub>B</sub></p>
-            <p class="equation-caption">Surface height keeps its sign and moves with time.</p>
-          </div>
-          <div class="equation-block">
-            <span class="note-label">THE FRINGE MAP</span>
-            <p class="equation"><i>J</i> ∝ |<i>Ψ</i><sub>A</sub> + <i>Ψ</i><sub>B</sub>|<sup>2</sup></p>
-            <p class="equation-caption">Relative intensity is steady while coherent sources share a frequency.</p>
-          </div>
-          <div class="notes-copy">
-            <p>At equal strength, a crest meeting a crest makes a high ridge. A crest meeting a trough can cancel completely, leaving a quiet channel. Turn the relative phase and those channels move even though the sources keep the same frequency.</p>
-            <p class="model-limit">This is an ideal, damped scalar-wave model on a normalized plane. It does not calculate water flow, reflections, or absolute energy flux.</p>
-          </div>
-        </div>
-
-        <div class="source-notes">
-          <span class="note-label">FIELD NOTES / SOURCES</span>
-          <p>Built from the principle of linear superposition. <a href="https://openstax.org/books/university-physics-volume-1/pages/16-5-interference-of-waves" target="_blank" rel="noopener noreferrer">OpenStax · Interference of Waves <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M5 3h6v6M11 3 4 10M3 5v6h6" /></svg></a></p>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
       <a class="footer-brand" href="#top">FRINGE ATLAS</a>
-      <p>A FIELD STUDY BY DANIEL RUAN</p>
-      <a href="#top" class="back-to-top">BACK TO THE FIELD <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" /></svg></a>
+      <p>A SMALL WAVE EXPERIMENT BY DANIEL RUAN</p>
+      <a href="#top" class="back-to-top">BACK TO TOP <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" /></svg></a>
     </footer>
   </body>
 </html>
