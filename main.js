@@ -1018,7 +1018,8 @@
 
   function placeSectionNavigationEntry() {
     if (!sectionNavigationEntry || !horizonTrack) return;
-    const sectionId = window.location.hash.slice(1);
+    const sectionId = document.documentElement.dataset.sectionNavigationTarget
+      || window.location.hash.slice(1);
     const target = document.getElementById(sectionId);
     if (!target) return;
 
@@ -1050,7 +1051,14 @@
     updatePresentation();
 
     pageRoot.style.scrollBehavior = previousBehavior;
-    if (window.history) window.history.scrollRestoration = "auto";
+    if (window.history) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        `${window.location.pathname}${window.location.search}#${sectionId}`
+      );
+      window.history.scrollRestoration = "auto";
+    }
     pendingScrollRender = true;
     scheduleFrame();
   }

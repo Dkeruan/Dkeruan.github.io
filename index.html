@@ -24,6 +24,15 @@
       if (!useStaticSectionEntry) document.documentElement.classList.add("has-horizon-sequence");
       if (window.history) {
         window.history.scrollRestoration = isDirectSectionEntry ? "manual" : "auto";
+        if (isExplicitSectionEntry) {
+          document.documentElement.dataset.sectionNavigationTarget = requestedSection;
+          // Let the scroll controller place the section after layout settles, not the browser's early hash jump.
+          window.history.replaceState(
+            window.history.state,
+            "",
+            `${window.location.pathname}${window.location.search}`
+          );
+        }
       }
     </script>
     <meta
@@ -133,7 +142,7 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=108" defer></script>
+    <script src="main.js?v=109" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
