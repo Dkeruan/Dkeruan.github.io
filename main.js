@@ -1046,7 +1046,9 @@
     updatePresentation();
 
     const headerHeight = siteHeader?.getBoundingClientRect().height ?? 0;
-    const targetTop = target.getBoundingClientRect().top + window.scrollY;
+    const targetTop = ["apps", "blog", "skills", "about", "contact"].includes(sectionId)
+      ? target.offsetTop
+      : target.getBoundingClientRect().top + window.scrollY;
     const destination = sectionId === "projects"
       ? sequenceEnd
       : clamp(Math.max(sequenceEnd, targetTop - headerHeight - 12), sequenceEnd, maxScroll);
