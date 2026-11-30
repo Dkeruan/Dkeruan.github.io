@@ -1025,11 +1025,6 @@
 
     if (window.history) {
       window.history.scrollRestoration = "manual";
-      window.history.replaceState(
-        window.history.state,
-        "",
-        `${window.location.pathname}${window.location.search}#${sectionId}`
-      );
     }
     const previousBehavior = pageRoot.style.scrollBehavior;
     pageRoot.style.scrollBehavior = "auto";

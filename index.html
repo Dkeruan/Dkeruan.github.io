@@ -9,8 +9,13 @@
       const isHistoryRestore = navigationEntry?.type === "back_forward";
       const isSectionHash = /^#(?:projects|apps|blog|skills|about|contact|flight-tracker|auxetic-materials|headline-sentiment|doromo|repp)$/.test(window.location.hash);
       const requestedSection = new URLSearchParams(window.location.search).get("section");
-      const isExplicitSectionEntry = isSectionHash && requestedSection === window.location.hash.slice(1);
-      const isDirectSectionEntry = isSectionHash && (!isHistoryRestore || isExplicitSectionEntry);
+      const sectionTargets = new Set([
+        "projects", "apps", "blog", "skills", "about", "contact",
+        "flight-tracker", "auxetic-materials", "headline-sentiment", "doromo", "repp",
+      ]);
+      const isExplicitSectionEntry = sectionTargets.has(requestedSection)
+        && (!window.location.hash || window.location.hash === `#${requestedSection}`);
+      const isDirectSectionEntry = isExplicitSectionEntry || (isSectionHash && !isHistoryRestore);
       const useStaticSectionEntry = isDirectSectionEntry && !isExplicitSectionEntry;
       const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
         && (!window.location.hash || window.location.hash === "#top");
@@ -26,12 +31,14 @@
         window.history.scrollRestoration = isDirectSectionEntry ? "manual" : "auto";
         if (isExplicitSectionEntry) {
           document.documentElement.dataset.sectionNavigationTarget = requestedSection;
-          // Let the scroll controller place the section after layout settles, not the browser's early hash jump.
-          window.history.replaceState(
-            window.history.state,
-            "",
-            `${window.location.pathname}${window.location.search}`
-          );
+          if (window.location.hash) {
+            // Let the scroll controller place the section after layout settles, not the browser's early hash jump.
+            window.history.replaceState(
+              window.history.state,
+              "",
+              `${window.location.pathname}${window.location.search}`
+            );
+          }
         }
       }
     </script>
@@ -142,7 +149,7 @@
     </script>
     <script src="assets/motion/blackhole-entry.js" defer></script>
     <script src="assets/motion/ascii-effects.js?v=3" defer></script>
-    <script src="main.js?v=110" defer></script>
+    <script src="main.js?v=111" defer></script>
     <script src="assets/motion/project-galleries.js?v=2" defer></script>
     <script src="assets/motion/artwork-lightbox.js?v=1" defer></script>
     <script src="assets/motion/scroll-presentation.js?v=4" defer></script>
