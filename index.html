@@ -173,6 +173,7 @@
         // pageshow, including persisted history restores.
         window.addEventListener("pageshow", () => {
           sectionEntryUserInput = false;
+          if (window.history) window.history.scrollRestoration = "manual";
           scheduleSectionEntry();
           [240, 900].forEach((delay) => {
             window.setTimeout(() => {
