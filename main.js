@@ -77,7 +77,6 @@
   const projectsLinks = document.querySelectorAll('.site-nav a[href="#projects"], .skip-link[href="#projects"]');
   const landingLinks = document.querySelectorAll(".wordmark, .back-to-top");
   const welcomeSection = document.querySelector("#welcome");
-  const pageRoot = document.documentElement;
   const welcomeTitleFrame = welcomeSection?.querySelector(".welcome-title-frame");
   const welcomeTitle = welcomeSection?.querySelector(".welcome-title-sharp");
   const welcomeTitleHaze = welcomeSection?.querySelector(".welcome-title-haze");
@@ -366,14 +365,6 @@
       scheduleFrame();
     });
   });
-
-  function updateProjectsEntryOffset() {
-    if (!projectsSection || !horizonTrack) return;
-    const offset = landingBuffer();
-    pageRoot.style.setProperty("--projects-flow-overlap", `${offset.toFixed(2)}px`);
-  }
-
-  updateProjectsEntryOffset();
 
   document.documentElement.classList.add("has-horizon-sequence");
   if (welcomeSection) welcomeSection.inert = true;
@@ -808,7 +799,6 @@
       const trackBounds = horizonTrack.getBoundingClientRect();
       const sequenceDistance = Math.max(1, trackBounds.height - window.innerHeight - landingBuffer());
       scrollDistance = sequenceDistance;
-      updateProjectsEntryOffset();
       if (elapsed < formationDuration) {
         scrollProgress = 0;
         scrollDirty = false;
@@ -842,7 +832,6 @@
 
       scrollOrigin = currentScroll;
       scrollDistance = sequenceDistance;
-      updateProjectsEntryOffset();
       scrollProgress = 0;
       scrollDirty = false;
       scrollRangeActivated = true;
@@ -999,7 +988,6 @@
       1,
       horizonTrack.getBoundingClientRect().height - window.innerHeight - landingBuffer()
     );
-    updateProjectsEntryOffset();
     scrollOrigin = scrollRangeCalibrated && scrollRangeActivated
       ? window.scrollY - scrollProgress * scrollDistance
       : trackTop;

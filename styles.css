@@ -152,7 +152,6 @@ a:focus-visible {
 }
 
 .has-horizon-sequence .projects-section {
-  margin-bottom: calc(0px - var(--projects-flow-overlap, 80svh));
   opacity: 0;
   will-change: opacity;
 }
