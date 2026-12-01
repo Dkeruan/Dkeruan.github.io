@@ -19,6 +19,21 @@
       const useStaticSectionEntry = isDirectSectionEntry;
       const isFreshLandingEntry = !isHistoryRestore && !isDirectSectionEntry
         && (!window.location.hash || window.location.hash === "#top");
+      // Prevent a prior page's automatic scroll position from being carried
+      // into a section route before its requested anchor is aligned.
+      document.addEventListener("click", (event) => {
+        if (
+          event.defaultPrevented ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          !(event.target instanceof Element)
+        ) return;
+        if (!event.target.closest('a[href*="?section="]')) return;
+        if (window.history) window.history.scrollRestoration = "manual";
+      }, true);
       document.documentElement.dataset.historyRestore = String(isHistoryRestore);
       document.documentElement.classList.toggle("is-section-entry", useStaticSectionEntry);
       document.documentElement.classList.toggle("is-section-navigation", isExplicitSectionEntry);
