@@ -123,9 +123,9 @@
     1,
     (horizonTrack?.getBoundingClientRect().height ?? 0) - window.innerHeight - landingBuffer()
   );
-  // Leave a fresh landing unarmed until formation settles. If someone scrolls
-  // during the blast, updateScrollProgress extends the track and rebases the
-  // sequence at their current position instead of jumping through the story.
+  // Keep a fresh landing's track geometry fixed while formation settles. The
+  // first scroll used to grow the track repeatedly during the blast, shifting
+  // every section below it and making the first pass skip content.
   let scrollRangeActivated = sectionNavigationEntry || historyRestoredEntry;
   let scrollRangeCalibrated = false;
   let scrollDirty = true;
@@ -806,18 +806,7 @@
     if (!scrollRangeActivated && horizonTrack) {
       const currentScroll = window.scrollY;
       const trackBounds = horizonTrack.getBoundingClientRect();
-      const trackTop = currentScroll + trackBounds.top;
-      const appliedExtra = Number.parseFloat(
-        horizonTrack.style.getPropertyValue("--horizon-stage-extra")
-      ) || 0;
-      const baseHeight = Math.max(1, trackBounds.height - appliedExtra);
-      const sequenceDistance = Math.max(1, baseHeight - window.innerHeight - landingBuffer());
-      const neededExtra = Math.max(0, currentScroll - trackTop);
-
-      if (Math.abs(neededExtra - appliedExtra) > 0.5) {
-        horizonTrack.style.setProperty("--horizon-stage-extra", `${neededExtra}px`);
-      }
-
+      const sequenceDistance = Math.max(1, trackBounds.height - window.innerHeight - landingBuffer());
       scrollDistance = sequenceDistance;
       updateProjectsEntryOffset();
       if (elapsed < formationDuration) {
