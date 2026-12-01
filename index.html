@@ -156,10 +156,30 @@
         const scheduleSectionEntry = () => {
           requestAnimationFrame(() => requestAnimationFrame(placeSectionEntry));
         };
+        let sectionEntryUserInput = false;
+        const noteSectionEntryInput = () => { sectionEntryUserInput = true; };
+        window.addEventListener("wheel", (event) => {
+          if (Math.abs(event.deltaY) > 0) noteSectionEntryInput();
+        }, { passive: true });
+        window.addEventListener("touchstart", noteSectionEntryInput, { passive: true, once: true });
+        window.addEventListener("pointerdown", noteSectionEntryInput, { capture: true, once: true });
+        window.addEventListener("keydown", (event) => {
+          if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) {
+            noteSectionEntryInput();
+          }
+        });
         // Section URLs may return from the back-forward cache with the old
         // scroll offset restored. Re-align the requested section on every
         // pageshow, including persisted history restores.
-        window.addEventListener("pageshow", scheduleSectionEntry);
+        window.addEventListener("pageshow", () => {
+          sectionEntryUserInput = false;
+          scheduleSectionEntry();
+          [240, 900].forEach((delay) => {
+            window.setTimeout(() => {
+              if (!sectionEntryUserInput) scheduleSectionEntry();
+            }, delay);
+          });
+        });
         document.fonts?.ready.then(scheduleSectionEntry);
       }
     </script>
