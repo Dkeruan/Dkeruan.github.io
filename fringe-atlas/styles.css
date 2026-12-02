@@ -134,28 +134,6 @@ a:hover {
   border-bottom: 1px solid var(--line-soft);
 }
 
-.portfolio-nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(18px, 3vw, 38px);
-  font-family: var(--font-pixel);
-  font-size: 12px;
-  letter-spacing: 0.045em;
-}
-
-.portfolio-nav a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--muted);
-  text-decoration: none;
-}
-
-.portfolio-nav a:hover,
-.portfolio-nav a:focus-visible {
-  color: var(--paper);
-}
-
 .brand {
   display: inline-flex;
   align-items: center;
@@ -737,12 +715,6 @@ input[type="range"]:focus-visible::-moz-range-thumb {
     flex-wrap: wrap;
     gap: 0 12px;
     padding: 8px 20px;
-  }
-
-  .portfolio-nav {
-    flex: 1 0 100%;
-    justify-content: flex-end;
-    gap: 24px;
   }
 
   .brand {
